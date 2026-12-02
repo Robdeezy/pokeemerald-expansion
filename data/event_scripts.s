@@ -1741,3 +1741,10 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/apricorn_tree.inc"
 	.include "data/scripts/wild_encounter.inc"
 	.include "data/scripts/bxpy.inc" 
+	
+	.include "data/maps/Alleyinbetween/scripts.inc"
+	.include "data/maps/ScarletGrotto/scripts.inc"
+	.include "data/maps/VioletCanyon/scripts.inc"
+	.include "data/maps/LegendCove1F/scripts.inc"
+	.include "data/maps/LegendCove2F/scripts.inc"
+	.include "data/maps/LegendCove3F/scripts.inc"

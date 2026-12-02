@@ -60,40 +60,40 @@
       "local_id": "LOCALID_AXLE",
       "graphics_id": "OBJ_EVENT_GFX_MAN_5",
       "x": 3,
-      "y": 10,
+      "y": 11,
       "elevation": 3,
-      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_type": "MOVEMENT_TYPE_FACE_LEFT",
       "movement_range_x": 0,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_BURIED",
-      "trainer_sight_or_berry_tree_id": "1",
+      "trainer_sight_or_berry_tree_id": "5",
       "script": "LavaridgeTown_Gym_1F_EventScript_Axle",
       "flag": "0"
     },
     {
       "local_id": "LOCALID_DANIELLE",
       "graphics_id": "OBJ_EVENT_GFX_GIRL_3",
-      "x": 5,
+      "x": 2,
       "y": 2,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_BURIED",
-      "trainer_sight_or_berry_tree_id": "1",
+      "trainer_sight_or_berry_tree_id": "5",
       "script": "LavaridgeTown_Gym_1F_EventScript_Danielle",
       "flag": "0"
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_MAN_2",
       "x": 12,
-      "y": 16,
+      "y": 18,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
       "movement_range_x": 0,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
-      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_sight_or_berry_tree_id": "2",
       "script": "LavaridgeTown_Gym_1F_EventScript_GymGuide",
       "flag": "0"
     }
@@ -121,39 +121,18 @@
       "dest_warp_id": "0"
     },
     {
-      "x": 8,
-      "y": 9,
+      "x": 5,
+      "y": 14,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
       "dest_warp_id": "2"
     },
     {
-      "x": 4,
-      "y": 18,
-      "elevation": 3,
-      "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "4"
-    },
-    {
-      "x": 5,
-      "y": 14,
-      "elevation": 3,
-      "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "3"
-    },
-    {
-      "x": 0,
-      "y": 17,
-      "elevation": 3,
-      "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "1"
-    },
-    {
       "x": 5,
       "y": 9,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "5"
+      "dest_warp_id": "6"
     },
     {
       "x": 2,
@@ -174,56 +153,42 @@
       "y": 14,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "8"
+      "dest_warp_id": "5"
     },
     {
       "x": 0,
       "y": 10,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "9"
+      "dest_warp_id": "1"
     },
     {
       "x": 3,
-      "y": 10,
+      "y": 11,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
       "dest_warp_id": "10"
     },
     {
       "x": 0,
-      "y": 6,
+      "y": 4,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "11"
-    },
-    {
-      "x": 3,
-      "y": 6,
-      "elevation": 3,
-      "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "12"
+      "dest_warp_id": "7"
     },
     {
       "x": 5,
-      "y": 6,
+      "y": 4,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
       "dest_warp_id": "13"
     },
     {
       "x": 2,
-      "y": 3,
-      "elevation": 3,
-      "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "14"
-    },
-    {
-      "x": 5,
       "y": 2,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "15"
+      "dest_warp_id": "16"
     },
     {
       "x": 7,
@@ -245,13 +210,6 @@
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
       "dest_warp_id": "18"
-    },
-    {
-      "x": 4,
-      "y": 16,
-      "elevation": 0,
-      "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "20"
     },
     {
       "x": 12,
@@ -279,7 +237,14 @@
       "y": 12,
       "elevation": 3,
       "dest_map": "MAP_LAVARIDGE_TOWN_GYM_B1F",
-      "dest_warp_id": "23"
+      "dest_warp_id": "18"
+    },
+    {
+      "x": 15,
+      "y": 18,
+      "elevation": 0,
+      "dest_map": "MAP_LAVARIDGE_TOWN_GYM_1F",
+      "dest_warp_id": "0"
     }
   ],
   "coord_events": [],

@@ -248,6 +248,29 @@ void ItemUseOutOfBattle_Mail(u8 taskId)
 
 STATIC_ASSERT(I_EXP_SHARE_ITEM < GEN_6 || I_EXP_SHARE_FLAG > TEMP_FLAGS_END, YouNeedToSetAFlagToUseGen6ExpShare);
 
+// Toggles WE_FLAG_NO_ENCOUNTER (see include/config/wild_encounter.h)
+void ItemUseOutOfBattle_InfiniteRepel(u8 taskId)
+{
+    const u8 *message;
+
+    FlagToggle(WE_FLAG_NO_ENCOUNTER);
+    if (FlagGet(WE_FLAG_NO_ENCOUNTER))
+    {
+        PlaySE(SE_REPEL);
+        message = gText_InfiniteRepelOn;
+    }
+    else
+    {
+        PlaySE(SE_PC_OFF);
+        message = gText_InfiniteRepelOff;
+    }
+
+    if (!gTasks[taskId].data[2]) // to account for pressing select in the overworld
+        DisplayItemMessageOnField(taskId, message, Task_CloseCantUseKeyItemMessage);
+    else
+        DisplayItemMessage(taskId, FONT_NORMAL, message, CloseItemMessage);
+}
+
 void ItemUseOutOfBattle_ExpShare(u8 taskId)
 {
 #if I_EXP_SHARE_ITEM >= GEN_6
