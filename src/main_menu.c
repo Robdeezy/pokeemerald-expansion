@@ -186,6 +186,9 @@ static EWRAM_DATA u16 sMainMenuMaxScroll = 0;
 
 static u8 sBirchSpeechMainTaskId;
 
+// Custom: the Pokemon Birch shows off, picked when his intro starts
+static EWRAM_DATA u16 sBirchSpeechSpecies = 0;
+
 // Static ROM declarations
 
 static u32 InitMainMenu(bool8);
@@ -1213,8 +1216,43 @@ static void HighlightSelectedMainMenuItem(enum PartyMenuType menuType, u8 select
 #define tBrendanSpriteId data[10]
 #define tMaySpriteId data[11]
 
+// Custom: a first-stage Pokemon, one that evolves but isn't evolved from
+// anything (so baby Pokemon count; legendaries and Pokemon that never
+// evolve don't). Regional forms count, e.g. Alolan Vulpix.
+static bool32 IsBirchSpeechSpeciesAllowed(enum Species species)
+{
+    const struct Evolution *evolutions;
+    u32 i;
+
+    if (!IsSpeciesEnabled(species))
+        return FALSE;
+    evolutions = GetSpeciesEvolutions(species);
+    if (evolutions == NULL)
+        return FALSE;
+    for (i = 0; evolutions[i].method != EVOLUTIONS_END; i++)
+    {
+        if (IsSpeciesEnabled(evolutions[i].targetSpecies))
+            return GetSpeciesPreEvolution(species) == SPECIES_NONE;
+    }
+    return FALSE;
+}
+
+static enum Species PickBirchSpeechSpecies(void)
+{
+    u32 attempt;
+
+    for (attempt = 0; attempt < 100; attempt++)
+    {
+        enum Species species = SPECIES_BULBASAUR + Random() % (NUM_SPECIES - SPECIES_BULBASAUR);
+        if (IsBirchSpeechSpeciesAllowed(species))
+            return species;
+    }
+    return SPECIES_LOTAD;
+}
+
 static void Task_NewGameBirchSpeech_Init(u8 taskId)
 {
+    sBirchSpeechSpecies = PickBirchSpeechSpecies();
     SetGpuReg(REG_OFFSET_DISPCNT, 0);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     InitBgFromTemplate(&sBirchBgTemplate);
@@ -1325,7 +1363,7 @@ static void Task_NewGameBirchSpeechSub_InitPokeBall(u8 taskId)
     gSprites[spriteId].invisible = FALSE;
     gSprites[spriteId].data[0] = 0;
 
-    CreatePokeballSpriteToReleaseMon(spriteId, gSprites[spriteId].oam.paletteNum, 112, 58, 0, 0, 32, PALETTES_BG, SPECIES_LOTAD);
+    CreatePokeballSpriteToReleaseMon(spriteId, gSprites[spriteId].oam.paletteNum, 112, 58, 0, 0, 32, PALETTES_BG, sBirchSpeechSpecies);
     gTasks[taskId].func = Task_NewGameBirchSpeechSub_WaitForLotad;
     gTasks[sBirchSpeechMainTaskId].tTimer = 0;
 }
@@ -2097,7 +2135,7 @@ static void SpriteCB_MovePlayerDownWhileShrinking(struct Sprite *sprite)
 
 static u8 NewGameBirchSpeech_CreateLotadSprite(u8 x, u8 y)
 {
-    return CreateMonPicSprite_Affine(SPECIES_LOTAD, FALSE, 0, MON_PIC_AFFINE_FRONT, x, y, 14, TAG_NONE);
+    return CreateMonPicSprite_Affine(sBirchSpeechSpecies, FALSE, 0, MON_PIC_AFFINE_FRONT, x, y, 14, TAG_NONE);
 }
 
 static void AddBirchSpeechObjects(u8 taskId)
