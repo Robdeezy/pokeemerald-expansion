@@ -220,6 +220,7 @@ static void NewGameBirchSpeech_ShowGenderMenu(void);
 static s8 NewGameBirchSpeech_ProcessGenderMenuInput(void);
 static void NewGameBirchSpeech_ClearGenderWindow(u8, u8);
 static void Task_NewGameBirchSpeech_WhatsYourName(u8);
+static void Task_NewGameBirchSpeech_WhatColorway(u8); // Custom: colorway picker
 static void Task_NewGameBirchSpeech_SlideOutOldGenderSprite(u8);
 static void Task_NewGameBirchSpeech_SlideInNewGenderSprite(u8);
 static void Task_NewGameBirchSpeech_WaitForWhatsYourNameToPrint(u8);
@@ -391,6 +392,13 @@ static const struct WindowTemplate sWindowTemplates_MainMenu[] =
     DUMMY_WIN_TEMPLATE
 };
 
+// Custom: the Brendan/May, colorway and rival menus are never on screen at
+// the same time, so they share one tile area. On this screen BG0's usable
+// tiles end at 0x180 (its tilemap starts there), and 0xF3-0x109 hold the
+// window frame and message box, so 0x10A-0x17F is free (118 tiles; the
+// biggest menu, the colorway list, needs 7x12 = 84).
+#define BIRCH_MENU_BASE_BLOCK 0x10A
+
 static const struct WindowTemplate sNewGameBirchSpeechTextWindows[] =
 {
     {
@@ -406,10 +414,10 @@ static const struct WindowTemplate sNewGameBirchSpeechTextWindows[] =
         .bg = 0,
         .tilemapLeft = 3,
         .tilemapTop = 5,
-        .width = 6,
-        .height = 4,
+        .width = 8, // Custom: was 6, widened for "BRENDAN"
+        .height = 6, // Custom: was 4, room for RANDOM
         .paletteNum = 15,
-        .baseBlock = 0x6D
+        .baseBlock = BIRCH_MENU_BASE_BLOCK // Custom: was 0x6D
     },
     {
         .bg = 0,
@@ -420,8 +428,41 @@ static const struct WindowTemplate sNewGameBirchSpeechTextWindows[] =
         .paletteNum = 15,
         .baseBlock = 0x85
     },
+    // Custom: colorway list (6 items)
+    {
+        .bg = 0,
+        .tilemapLeft = 3,
+        .tilemapTop = 1,
+        .width = 7,
+        .height = 12,
+        .paletteNum = 15,
+        .baseBlock = BIRCH_MENU_BASE_BLOCK
+    },
+    // Custom: rival colorway choice (3 items)
+    {
+        .bg = 0,
+        .tilemapLeft = 3,
+        .tilemapTop = 3,
+        .width = 9,
+        .height = 6,
+        .paletteNum = 15,
+        .baseBlock = BIRCH_MENU_BASE_BLOCK
+    },
+    // Custom: rival's colorway list (6 items, no RANDOM)
+    {
+        .bg = 0,
+        .tilemapLeft = 3,
+        .tilemapTop = 1,
+        .width = 7,
+        .height = 10,
+        .paletteNum = 15,
+        .baseBlock = BIRCH_MENU_BASE_BLOCK
+    },
     DUMMY_WIN_TEMPLATE
 };
+#define BIRCH_WIN_COLORWAY          3
+#define BIRCH_WIN_RIVAL             4
+#define BIRCH_WIN_RIVAL_COLORWAY    5
 
 static const u16 sMainMenuBgPal[] = INCGFX_U16("graphics/interface/main_menu_bg.pal", ".gbapal");
 static const u16 sMainMenuTextPal[] = INCGFX_U16("graphics/interface/main_menu_text.pal", ".gbapal");
@@ -473,9 +514,11 @@ static const union AffineAnimCmd *const sSpriteAffineAnimTable_PlayerShrink[] =
 };
 
 static const struct MenuAction sMenuActions_Gender[] = {
-    {gText_Boy, {NULL}},
-    {gText_Girl, {NULL}}
+    {COMPOUND_STRING("BRENDAN"), {NULL}}, // Custom: was BOY
+    {COMPOUND_STRING("MAY"), {NULL}},     // Custom: was GIRL
+    {COMPOUND_STRING("RANDOM"), {NULL}},  // Custom
 };
+#define GENDER_MENU_RANDOM 2
 
 static const u8 *const sMalePresetNames[] = {
     COMPOUND_STRING("STU"),
@@ -1513,8 +1556,11 @@ static void Task_NewGameBirchSpeech_WaitForPlayerFadeIn(u8 taskId)
     }
 }
 
+#define tSlideThenColorway data[13] // Custom: after a RANDOM pick swaps sprites, go on to the colorway
+
 static void Task_NewGameBirchSpeech_BoyOrGirl(u8 taskId)
 {
+    gTasks[taskId].tSlideThenColorway = FALSE;
     NewGameBirchSpeech_ClearWindow(0);
     StringExpandPlaceholders(gStringVar4, gText_Birch_BoyOrGirl);
     AddTextPrinterForMessage(TRUE);
@@ -1541,19 +1587,37 @@ static void Task_NewGameBirchSpeech_ChooseGender(u8 taskId)
         PlaySE(SE_SELECT);
         gSaveBlock2Ptr->playerGender = gender;
         NewGameBirchSpeech_ClearGenderWindow(1, 1);
-        gTasks[taskId].func = Task_NewGameBirchSpeech_WhatsYourName;
+        gTasks[taskId].func = Task_NewGameBirchSpeech_WhatColorway; // Custom
         break;
     case FEMALE:
         PlaySE(SE_SELECT);
         gSaveBlock2Ptr->playerGender = gender;
         NewGameBirchSpeech_ClearGenderWindow(1, 1);
-        gTasks[taskId].func = Task_NewGameBirchSpeech_WhatsYourName;
+        gTasks[taskId].func = Task_NewGameBirchSpeech_WhatColorway; // Custom
         break;
+    case GENDER_MENU_RANDOM: // Custom: pick Brendan or May at random
+        PlaySE(SE_SELECT);
+        gSaveBlock2Ptr->playerGender = (Random() % 2) ? FEMALE : MALE;
+        NewGameBirchSpeech_ClearGenderWindow(1, 1);
+        if (gSaveBlock2Ptr->playerGender == gTasks[taskId].tPlayerGender)
+        {
+            gTasks[taskId].func = Task_NewGameBirchSpeech_WhatColorway;
+        }
+        else
+        {
+            // Slide the other sprite in first, then ask for the colorway
+            gTasks[taskId].tPlayerGender = gSaveBlock2Ptr->playerGender;
+            gTasks[taskId].tSlideThenColorway = TRUE;
+            gSprites[gTasks[taskId].tPlayerSpriteId].oam.objMode = ST_OAM_OBJ_BLEND;
+            NewGameBirchSpeech_StartFadeOutTarget1InTarget2(taskId, 0);
+            gTasks[taskId].func = Task_NewGameBirchSpeech_SlideOutOldGenderSprite;
+        }
+        return;
     default: //repeat task if nothing is selected
         break;
     }
     gender2 = Menu_GetCursorPos();
-    if (gender2 != gTasks[taskId].tPlayerGender)
+    if (gender2 != GENDER_MENU_RANDOM && gender2 != gTasks[taskId].tPlayerGender) // Custom: RANDOM keeps the current sprite
     {
         gTasks[taskId].tPlayerGender = gender2;
         gSprites[gTasks[taskId].tPlayerSpriteId].oam.objMode = ST_OAM_OBJ_BLEND;
@@ -1600,10 +1664,261 @@ static void Task_NewGameBirchSpeech_SlideInNewGenderSprite(u8 taskId)
         if (gTasks[taskId].tIsDoneFadingSprites)
         {
             gSprites[spriteId].oam.objMode = ST_OAM_OBJ_NORMAL;
-            gTasks[taskId].func = Task_NewGameBirchSpeech_ChooseGender;
+            if (gTasks[taskId].tSlideThenColorway) // Custom
+            {
+                gTasks[taskId].tSlideThenColorway = FALSE;
+                gTasks[taskId].func = Task_NewGameBirchSpeech_WhatColorway;
+            }
+            else
+            {
+                gTasks[taskId].func = Task_NewGameBirchSpeech_ChooseGender;
+            }
         }
     }
 }
+
+// Custom: colorway picker. After Boy/Girl, the player picks their colorway
+// (the sprite recolors as the cursor moves), then the rival's: match the
+// player's, choose one (previewed on the rival's sprite), or random.
+#define tColorwayCursor data[12]
+
+static const u8 sText_Birch_WhatColorway[] = _("So, what colors do you like\nto wear?");
+static const u8 sText_Birch_RivalColorway[] = _("My kid is about your age, too.\nWhat colors should my kid wear?");
+static const u8 sText_Birch_ChooseRivalColorway[] = _("Which colors suit my kid?");
+
+static const struct MenuAction sMenuActions_RivalColorway[] = {
+    {COMPOUND_STRING("MATCH MINE"), {NULL}},
+    {COMPOUND_STRING("CHOOSE"),     {NULL}},
+    {COMPOUND_STRING("RANDOM"),     {NULL}},
+};
+enum { RIVAL_COLORWAY_MATCH, RIVAL_COLORWAY_CHOOSE, RIVAL_COLORWAY_RANDOM };
+
+static void Task_NewGameBirchSpeech_WaitToShowColorwayMenu(u8);
+static void Task_NewGameBirchSpeech_ChooseColorway(u8);
+static void Task_NewGameBirchSpeech_RivalColorway(u8);
+static void Task_NewGameBirchSpeech_WaitToShowRivalMenu(u8);
+static void Task_NewGameBirchSpeech_ChooseRivalOption(u8);
+static void Task_NewGameBirchSpeech_WaitToShowRivalColorwayMenu(u8);
+static void Task_NewGameBirchSpeech_ChooseRivalColorway(u8);
+
+static u8 GetBirchSpeechGenderSpriteId(u8 taskId, u32 gender)
+{
+    return gender == MALE ? gTasks[taskId].tBrendanSpriteId : gTasks[taskId].tMaySpriteId;
+}
+
+// Reloads a Brendan/May sprite's palette with the current player or rival colorway
+static void RecolorBirchSpeechSprite(u8 spriteId, u32 gender, bool32 isRival)
+{
+    u32 pic = (gender == MALE) ? TRAINER_PIC_BRENDAN : TRAINER_PIC_MAY;
+    const u16 *pal = isRival ? GetRivalTrainerFrontPicPalette(pic) : GetTrainerFrontPicPalette(pic);
+    LoadPalette(pal, OBJ_PLTT_ID(gSprites[spriteId].oam.paletteNum), PLTT_SIZE_4BPP);
+}
+
+static void ShowBirchSpeechMenu(u8 windowId, const struct MenuAction *actions, u32 count, u32 cursor)
+{
+    DrawMainMenuWindowBorder(&sNewGameBirchSpeechTextWindows[windowId], 0xF3);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    PrintMenuTable(windowId, count, actions);
+    InitMenuInUpperLeftCornerNormal(windowId, count, cursor);
+    PutWindowTilemap(windowId);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+}
+
+// The player's list ends with RANDOM; rows are 13px apart so 7 fit
+// above the text box (the names are all capitals, so nothing hangs below).
+#define COLORWAY_MENU_RANDOM    COLORWAY_COUNT
+#define COLORWAY_MENU_ROW       13
+static void ShowColorwayMenu(u32 cursor, bool32 includeRandom)
+{
+    struct MenuAction actions[COLORWAY_COUNT + 1];
+    u32 i, count = includeRandom ? COLORWAY_COUNT + 1 : COLORWAY_COUNT;
+    u8 windowId = includeRandom ? BIRCH_WIN_COLORWAY : BIRCH_WIN_RIVAL_COLORWAY;
+
+    for (i = 0; i < COLORWAY_COUNT; i++)
+    {
+        actions[i].text = GetColorwayName(i);
+        actions[i].func.void_u8 = NULL;
+    }
+    actions[COLORWAY_MENU_RANDOM].text = COMPOUND_STRING("RANDOM");
+    actions[COLORWAY_MENU_RANDOM].func.void_u8 = NULL;
+
+    DrawMainMenuWindowBorder(&sNewGameBirchSpeechTextWindows[windowId], 0xF3);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    PrintMenuActionTextsAtPos(windowId, FONT_NORMAL, 8, 1, COLORWAY_MENU_ROW, count, actions);
+    InitMenuNormal(windowId, FONT_NORMAL, 0, 1, COLORWAY_MENU_ROW, count, cursor);
+    PutWindowTilemap(windowId);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+}
+
+// Swaps between showing the player and the rival (the other gender's sprite)
+static void ShowBirchSpeechRivalSprite(u8 taskId, bool32 showRival)
+{
+    u32 playerGender = gSaveBlock2Ptr->playerGender;
+    u8 playerSpriteId = GetBirchSpeechGenderSpriteId(taskId, playerGender);
+    u8 rivalSpriteId = GetBirchSpeechGenderSpriteId(taskId, playerGender == MALE ? FEMALE : MALE);
+    u8 shownId = showRival ? rivalSpriteId : playerSpriteId;
+    u8 hiddenId = showRival ? playerSpriteId : rivalSpriteId;
+
+    // The rival's sprite is the player's other-gender choice, so put its
+    // palette back to the player's colorway once the preview is over.
+    RecolorBirchSpeechSprite(rivalSpriteId, playerGender == MALE ? FEMALE : MALE, showRival);
+    gSprites[hiddenId].invisible = TRUE;
+    gSprites[shownId].x = 180;
+    gSprites[shownId].y = 60;
+    gSprites[shownId].invisible = FALSE;
+    gSprites[shownId].oam.objMode = ST_OAM_OBJ_NORMAL;
+    gTasks[taskId].tPlayerSpriteId = shownId;
+}
+
+static void Task_NewGameBirchSpeech_WhatColorway(u8 taskId)
+{
+    NewGameBirchSpeech_ClearWindow(0);
+    StringExpandPlaceholders(gStringVar4, sText_Birch_WhatColorway);
+    AddTextPrinterForMessage(TRUE);
+    gTasks[taskId].func = Task_NewGameBirchSpeech_WaitToShowColorwayMenu;
+}
+
+static void Task_NewGameBirchSpeech_WaitToShowColorwayMenu(u8 taskId)
+{
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        gTasks[taskId].tColorwayCursor = GetPlayerColorway();
+        ShowColorwayMenu(GetPlayerColorway(), TRUE);
+        RecolorBirchSpeechSprite(gTasks[taskId].tPlayerSpriteId, gSaveBlock2Ptr->playerGender, FALSE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_ChooseColorway;
+    }
+}
+
+static void Task_NewGameBirchSpeech_ChooseColorway(u8 taskId)
+{
+    s8 input = Menu_ProcessInputNoWrap();
+    u32 cursor = Menu_GetCursorPos();
+
+    if (cursor != gTasks[taskId].tColorwayCursor)
+    {
+        gTasks[taskId].tColorwayCursor = cursor;
+        if (cursor != COLORWAY_MENU_RANDOM) // RANDOM keeps showing the last colorway
+        {
+            SetPlayerColorway(cursor);
+            RecolorBirchSpeechSprite(gTasks[taskId].tPlayerSpriteId, gSaveBlock2Ptr->playerGender, FALSE);
+        }
+    }
+
+    if (input == MENU_B_PRESSED)
+    {
+        PlaySE(SE_SELECT);
+        NewGameBirchSpeech_ClearGenderWindow(BIRCH_WIN_COLORWAY, TRUE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_BoyOrGirl;
+    }
+    else if (input != MENU_NOTHING_CHOSEN)
+    {
+        PlaySE(SE_SELECT);
+        if (input == COLORWAY_MENU_RANDOM)
+        {
+            SetPlayerColorway(Random() % COLORWAY_COUNT);
+            RecolorBirchSpeechSprite(gTasks[taskId].tPlayerSpriteId, gSaveBlock2Ptr->playerGender, FALSE);
+        }
+        else
+        {
+            SetPlayerColorway(input);
+        }
+        NewGameBirchSpeech_ClearGenderWindow(BIRCH_WIN_COLORWAY, TRUE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_RivalColorway;
+    }
+}
+
+static void Task_NewGameBirchSpeech_RivalColorway(u8 taskId)
+{
+    NewGameBirchSpeech_ClearWindow(0);
+    StringExpandPlaceholders(gStringVar4, sText_Birch_RivalColorway);
+    AddTextPrinterForMessage(TRUE);
+    gTasks[taskId].func = Task_NewGameBirchSpeech_WaitToShowRivalMenu;
+}
+
+static void Task_NewGameBirchSpeech_WaitToShowRivalMenu(u8 taskId)
+{
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        ShowBirchSpeechMenu(BIRCH_WIN_RIVAL, sMenuActions_RivalColorway, ARRAY_COUNT(sMenuActions_RivalColorway), RIVAL_COLORWAY_MATCH);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_ChooseRivalOption;
+    }
+}
+
+static void Task_NewGameBirchSpeech_ChooseRivalOption(u8 taskId)
+{
+    s8 input = Menu_ProcessInputNoWrap();
+
+    if (input == MENU_NOTHING_CHOSEN)
+        return;
+
+    PlaySE(SE_SELECT);
+    NewGameBirchSpeech_ClearGenderWindow(BIRCH_WIN_RIVAL, TRUE);
+    switch (input)
+    {
+    case MENU_B_PRESSED:
+        gTasks[taskId].func = Task_NewGameBirchSpeech_WhatColorway;
+        break;
+    case RIVAL_COLORWAY_MATCH:
+        SetRivalColorway(GetPlayerColorway());
+        gTasks[taskId].func = Task_NewGameBirchSpeech_WhatsYourName;
+        break;
+    case RIVAL_COLORWAY_RANDOM:
+        SetRivalColorway(Random() % COLORWAY_COUNT);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_WhatsYourName;
+        break;
+    case RIVAL_COLORWAY_CHOOSE:
+    default:
+        SetRivalColorway(GetPlayerColorway());
+        ShowBirchSpeechRivalSprite(taskId, TRUE);
+        NewGameBirchSpeech_ClearWindow(0);
+        StringExpandPlaceholders(gStringVar4, sText_Birch_ChooseRivalColorway);
+        AddTextPrinterForMessage(TRUE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_WaitToShowRivalColorwayMenu;
+        break;
+    }
+}
+
+static void Task_NewGameBirchSpeech_WaitToShowRivalColorwayMenu(u8 taskId)
+{
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        gTasks[taskId].tColorwayCursor = GetRivalColorway();
+        ShowColorwayMenu(GetRivalColorway(), FALSE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_ChooseRivalColorway;
+    }
+}
+
+static void Task_NewGameBirchSpeech_ChooseRivalColorway(u8 taskId)
+{
+    u32 rivalGender = gSaveBlock2Ptr->playerGender == MALE ? FEMALE : MALE;
+    s8 input = Menu_ProcessInputNoWrap();
+    u32 cursor = Menu_GetCursorPos();
+
+    if (cursor != gTasks[taskId].tColorwayCursor)
+    {
+        gTasks[taskId].tColorwayCursor = cursor;
+        SetRivalColorway(cursor);
+        RecolorBirchSpeechSprite(gTasks[taskId].tPlayerSpriteId, rivalGender, TRUE);
+    }
+
+    if (input == MENU_B_PRESSED)
+    {
+        PlaySE(SE_SELECT);
+        NewGameBirchSpeech_ClearGenderWindow(BIRCH_WIN_RIVAL_COLORWAY, TRUE);
+        ShowBirchSpeechRivalSprite(taskId, FALSE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_RivalColorway;
+    }
+    else if (input != MENU_NOTHING_CHOSEN)
+    {
+        PlaySE(SE_SELECT);
+        SetRivalColorway(input);
+        NewGameBirchSpeech_ClearGenderWindow(BIRCH_WIN_RIVAL_COLORWAY, TRUE);
+        ShowBirchSpeechRivalSprite(taskId, FALSE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_WhatsYourName;
+    }
+}
+
+#undef tColorwayCursor
 
 static void Task_NewGameBirchSpeech_WhatsYourName(u8 taskId)
 {

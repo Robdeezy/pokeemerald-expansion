@@ -170,6 +170,10 @@ void NewGameInitData(void)
 #if IS_FRLG
     StringCopy(rivalName, gSaveBlock1Ptr->rivalName);
 #endif
+    // Custom: colorways are picked in Birch's intro, before SaveBlock1 is cleared
+    u32 playerColorway = gSaveBlock1Ptr->playerColorway;
+    u32 rivalColorway = gSaveBlock1Ptr->rivalColorway;
+
     gDifferentSaveFile = TRUE;
     gSaveBlock2Ptr->encryptionKey = 0;
     ZeroPlayerPartyMons();
@@ -177,6 +181,8 @@ void NewGameInitData(void)
     ResetPokedex();
     ClearFrontierRecord();
     ClearSav1();
+    gSaveBlock1Ptr->playerColorway = playerColorway; // Custom
+    gSaveBlock1Ptr->rivalColorway = rivalColorway;
     ClearSav3();
     ClearAllMail();
     gSaveBlock2Ptr->specialSaveWarpFlags = 0;

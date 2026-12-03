@@ -32,8 +32,8 @@ gText_Birch_AndYouAre::
 	.string "And you are?$"
 
 gText_Birch_BoyOrGirl::
-	.string "Are you a boy?\n"
-	.string "Or are you a girl?$"
+	.string "Which sprite would you like\n"
+	.string "to use, BRENDAN or MAY?$"
 
 gText_Birch_WhatsYourName::
 	.string "All right.\n"
