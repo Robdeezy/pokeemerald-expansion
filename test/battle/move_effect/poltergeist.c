@@ -84,6 +84,7 @@ SINGLE_BATTLE_TEST("Poltergeist doesn't reveal the target's item if it missed")
         PLAYER(SPECIES_WOBBUFFET);
         OPPONENT(SPECIES_WOBBUFFET) { Item(ITEM_POTION); }
     } WHEN {
+        TURN { MOVE(opponent, MOVE_SAND_ATTACK); } // Custom: Poltergeist has 100 accuracy, so make it able to miss
         TURN { MOVE(player, MOVE_POLTERGEIST, hit: FALSE); }
     } SCENE {
         NONE_OF {

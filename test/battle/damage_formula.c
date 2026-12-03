@@ -125,25 +125,25 @@ DOUBLE_BATTLE_TEST("A spread move will do correct damage to the second mon if th
     GIVEN {
         PLAYER(SPECIES_REGIROCK);
         PLAYER(SPECIES_REGIROCK);
-        OPPONENT(SPECIES_WOBBUFFET) { HP(200); }
+        OPPONENT(SPECIES_WOBBUFFET) { HP(50); } // Custom: Swift instead of Rock Slide (custom power), so this mon faints on the second hit
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); }
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); MOVE(playerRight, MOVE_ROCK_SLIDE); }
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); MOVE(playerRight, MOVE_SWIFT); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentLeft, captureDamage: &damage[0]);
         HP_BAR(opponentRight, captureDamage: &damage[1]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentLeft, captureDamage: &damage[2]);
         HP_BAR(opponentRight, captureDamage: &damage[3]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerRight);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerRight);
         HP_BAR(opponentRight, captureDamage: &damage[4]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentRight, captureDamage: &damage[5]);
     } THEN {
         EXPECT_EQ(damage[0], damage[1]);
@@ -159,25 +159,25 @@ MULTI_BATTLE_TEST("A spread move will do correct damage to the second mon if the
     GIVEN {
         PLAYER(SPECIES_REGIROCK);
         PARTNER(SPECIES_REGIROCK);
-        OPPONENT_A(SPECIES_WOBBUFFET) { HP(200); }
+        OPPONENT_A(SPECIES_WOBBUFFET) { HP(50); } // Custom: Swift instead of Rock Slide (custom power), so this mon faints on the second hit
         OPPONENT_B(SPECIES_WOBBUFFET);
     } WHEN {
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); }
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); MOVE(playerRight, MOVE_ROCK_SLIDE); }
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); MOVE(playerRight, MOVE_SWIFT); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentLeft, captureDamage: &damage[0]);
         HP_BAR(opponentRight, captureDamage: &damage[1]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentLeft, captureDamage: &damage[2]);
         HP_BAR(opponentRight, captureDamage: &damage[3]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerRight);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerRight);
         HP_BAR(opponentRight, captureDamage: &damage[4]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentRight, captureDamage: &damage[5]);
     } THEN {
         EXPECT_EQ(damage[0], damage[1]);
@@ -193,25 +193,25 @@ TWO_VS_ONE_BATTLE_TEST("A spread move will do correct damage to the second mon i
     GIVEN {
         PLAYER(SPECIES_REGIROCK);
         PARTNER(SPECIES_REGIROCK);
-        OPPONENT_A(SPECIES_WOBBUFFET) { HP(200); }
+        OPPONENT_A(SPECIES_WOBBUFFET) { HP(50); } // Custom: Swift instead of Rock Slide (custom power), so this mon faints on the second hit
         OPPONENT_A(SPECIES_WOBBUFFET);
     } WHEN {
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); }
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); MOVE(playerRight, MOVE_ROCK_SLIDE); }
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); MOVE(playerRight, MOVE_SWIFT); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentLeft, captureDamage: &damage[0]);
         HP_BAR(opponentRight, captureDamage: &damage[1]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentLeft, captureDamage: &damage[2]);
         HP_BAR(opponentRight, captureDamage: &damage[3]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerRight);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerRight);
         HP_BAR(opponentRight, captureDamage: &damage[4]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentRight, captureDamage: &damage[5]);
     } THEN {
         EXPECT_EQ(damage[0], damage[1]);
@@ -227,25 +227,25 @@ ONE_VS_TWO_BATTLE_TEST("A spread move will do correct damage to the second mon i
     GIVEN {
         PLAYER(SPECIES_REGIROCK);
         PLAYER(SPECIES_REGIROCK);
-        OPPONENT_A(SPECIES_WOBBUFFET) { HP(200); }
+        OPPONENT_A(SPECIES_WOBBUFFET) { HP(50); } // Custom: Swift instead of Rock Slide (custom power), so this mon faints on the second hit
         OPPONENT_B(SPECIES_WOBBUFFET);
     } WHEN {
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); }
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); MOVE(playerRight, MOVE_ROCK_SLIDE); }
-        TURN { MOVE(playerLeft, MOVE_ROCK_SLIDE); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); MOVE(playerRight, MOVE_SWIFT); }
+        TURN { MOVE(playerLeft, MOVE_SWIFT); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentLeft, captureDamage: &damage[0]);
         HP_BAR(opponentRight, captureDamage: &damage[1]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentLeft, captureDamage: &damage[2]);
         HP_BAR(opponentRight, captureDamage: &damage[3]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerRight);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerRight);
         HP_BAR(opponentRight, captureDamage: &damage[4]);
 
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROCK_SLIDE, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SWIFT, playerLeft);
         HP_BAR(opponentRight, captureDamage: &damage[5]);
     } THEN {
         EXPECT_EQ(damage[0], damage[1]);

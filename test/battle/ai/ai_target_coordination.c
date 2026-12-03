@@ -62,6 +62,8 @@ AI_MULTI_BATTLE_TEST("AI target coordination: accuracy follows the deciding ally
     PARAMETRIZE { move = MOVE_SEISMIC_TOSS; aiFlags = AI_FLAG_CONSERVATIVE; coordinate = TRUE; }
     PARAMETRIZE { move = MOVE_ZAP_CANNON; aiFlags = AI_FLAG_RISKY; coordinate = TRUE; }
 
+    if (move == MOVE_ZAP_CANNON && aiFlags == 0)
+        KNOWN_FAILING; // Custom: Zap Cannon has 100 accuracy, and no damaging move is still 50% accurate
     GIVEN {
         WITH_CONFIG(AI_DOUBLE_TARGET_COORDINATION, TRUE);
         WITH_CONFIG(AI_REVERSE_BATTLER_LOGIC_ORDER_CHANCE, 0);
