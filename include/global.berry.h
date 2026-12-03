@@ -15,7 +15,7 @@ struct BerryInfo
     u16 weedsBonus:3;
     u16 pestsBonus:3;
     u8 maxYield;
-    u8 minYield:4;
+    u8 minYield:8; // Custom: widened for larger berry yields
     u8 waterBonus:4;
     const u8 *description1;
     const u8 *description2;
@@ -53,7 +53,7 @@ struct EnigmaBerryInfo
     u16 weedsBonus:3;
     u16 pestsBonus:3;
     u8 maxYield;
-    u8 minYield:4;
+    u8 minYield:8; // Custom: widened for larger berry yields
     u8 waterBonus:4;
     u8 *description1;
     u8 *description2;
@@ -93,7 +93,7 @@ struct BerryTree
     u8 stopGrowth:1;
     u16 minutesUntilNextStage:14;
     u16 mutationA:2;
-    u8 berryYield:5;
+    u8 berryYield:8; // Custom: widened for larger berry yields
     u8 pests:1;
     u8 mutationB:2;
     u8 regrowthCount:4;

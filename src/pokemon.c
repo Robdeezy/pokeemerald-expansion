@@ -1397,7 +1397,7 @@ void CalculateMonStatsCont(struct Pokemon *mon, bool32 updateSpeedStat)
     {
         hyperTrained[i] = GetMonData(mon, MON_DATA_HYPER_TRAINED_HP + i);
         iv[i] = GetMonData(mon, MON_DATA_HP_IV + i);
-        ev[i] = GetMonData(mon, MON_DATA_HP_EV + i);
+        ev[i] = P_EVS_AFFECT_STATS ? GetMonData(mon, MON_DATA_HP_EV + i) : 0;
 
         if (hyperTrained[i])
         {
