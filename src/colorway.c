@@ -169,6 +169,14 @@ const u16 *GetColorwayTrainerPicPalette(u32 trainerPic, const u16 *base, bool32 
     return ApplyColorway(base, gender, GetPlayerColorway(), COLORWAY_GFX_FRONT, BUF_FRONT_PLAYER);
 }
 
+// Battle front picture palette for any colorway, without looking at the save
+// (used by the quickstart setup screen's preview).
+const u16 *GetColorwayPreviewPalette(u32 trainerPic, const u16 *base, u32 colorway)
+{
+    u32 gender = (trainerPic == TRAINER_PIC_MAY) ? FEMALE : MALE;
+    return ApplyColorway(base, gender, colorway, COLORWAY_GFX_FRONT, BUF_FRONT_RIVAL);
+}
+
 void RefreshColorwayObjectEventPalettes(void)
 {
     static const u16 sTags[] = {

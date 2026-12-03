@@ -24,6 +24,7 @@ const u16 *GetColorwayObjectEventPalette(u16 paletteTag, const u16 *base);
 const u16 *GetColorwayTrainerPicPalette(u32 trainerPic, const u16 *base, bool32 isBackPic, bool32 isRival);
 
 // Reloads the player/rival overworld palettes in place after a colorway change.
+const u16 *GetColorwayPreviewPalette(u32 trainerPic, const u16 *base, u32 colorway);
 void RefreshColorwayObjectEventPalettes(void);
 
 #endif // GUARD_COLORWAY_H

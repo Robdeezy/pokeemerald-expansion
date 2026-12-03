@@ -285,6 +285,10 @@ bool32 MoveRecordedBattleToSaveData(void)
     struct RecordedBattleSave *battleSave, *savSection;
     u8 saveAttempts;
 
+    // Custom: battle recording is off; its save sector holds the quickstart defaults
+    if (TRUE)
+        return FALSE;
+
     saveAttempts = 0;
     battleSave = AllocZeroed(sizeof(struct RecordedBattleSave));
     savSection = AllocZeroed(SECTOR_SIZE);

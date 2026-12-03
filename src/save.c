@@ -722,7 +722,7 @@ u8 HandleSavingData(u8 saveType)
     case SAVE_HALL_OF_FAME_ERASE_BEFORE:
         // Unused. Erases the special save sectors (HOF, Trainer Hill, Recorded Battle)
         // before overwriting HOF.
-        for (i = SECTOR_ID_HOF_1; i < SECTORS_COUNT; i++)
+        for (i = SECTOR_ID_HOF_1; i < SECTOR_ID_RECORDED_BATTLE; i++) // Custom: keep the quickstart defaults
             EraseFlashSector(i);
         [[fallthrough]];
     case SAVE_HALL_OF_FAME:
@@ -758,7 +758,7 @@ u8 HandleSavingData(u8 saveType)
         break;
     case SAVE_OVERWRITE_DIFFERENT_FILE:
         // Erase Hall of Fame
-        for (i = SECTOR_ID_HOF_1; i < SECTORS_COUNT; i++)
+        for (i = SECTOR_ID_HOF_1; i < SECTOR_ID_RECORDED_BATTLE; i++) // Custom: keep the quickstart defaults
             EraseFlashSector(i);
 
         // Overwrite save slot
