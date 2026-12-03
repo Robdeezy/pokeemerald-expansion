@@ -33,6 +33,7 @@
 #include "constants/rgb.h"
 #include "constants/trainers.h"
 #include "constants/union_room.h"
+#include "colorway.h"
 
 enum {
     WIN_MSG,
@@ -270,6 +271,73 @@ static const u16 *const sHoennTrainerCardPals[] =
     sHoennTrainerCardSilver_Pal, // 3 stars
     sHoennTrainerCardGold_Pal,   // 4 stars
 };
+
+// Custom: the player's own card starts in their colorway's color, then
+// Bronze at 3 badges, Silver at 6, Gold at 8 and Diamond after the Elite Four.
+#define C8(r, g, b) RGB((r) >> 3, (g) >> 3, (b) >> 3)
+struct CardColors
+{
+    u16 body[4];    // Card palette 0, slots 9-12
+    u16 tint[2];    // Slots 1-2 (0 = keep)
+    u16 frame;      // Slot 5 (0 = keep)
+};
+static const struct CardColors sColorwayCardColors[COLORWAY_COUNT] =
+{
+    [COLORWAY_GREEN] = {{C8(139, 213, 148), C8(98, 189, 115), C8(57, 156, 82), C8(24, 106, 57)}, {C8(255, 255, 255), C8(230, 246, 232)}},
+    [COLORWAY_RED]   = {{C8(255, 197, 189), C8(246, 156, 148), C8(230, 115, 106), C8(189, 57, 57)}, {C8(255, 255, 255), C8(255, 236, 232)}},
+    [COLORWAY_BLUE]  = {{C8(180, 213, 255), C8(139, 189, 255), C8(106, 164, 246), C8(49, 106, 205)}, {C8(255, 255, 255), C8(232, 242, 255)}},
+    [COLORWAY_NOIR]  = {{C8(205, 205, 205), C8(164, 164, 164), C8(123, 123, 123), C8(57, 57, 57)}, {C8(255, 255, 255), C8(238, 238, 238)}},
+    [COLORWAY_VICE]  = {{C8(164, 238, 222), C8(98, 222, 205), C8(255, 131, 197), C8(213, 57, 148)}, {C8(255, 255, 255), C8(255, 232, 246)}},
+};
+static EWRAM_DATA u16 sCustomCardPal[3 * 16] = {0};
+
+// Champion card (after the Elite Four): Diamond.
+static const struct CardColors sDiamondCardColors =
+    {{C8(205, 238, 255), C8(156, 213, 246), C8(106, 180, 238), C8(49, 115, 197)}, {C8(255, 255, 255), C8(232, 250, 255)}, C8(90, 148, 205)};
+
+static u32 CountPlayerBadges(void)
+{
+    u32 i, count = 0;
+    for (i = FLAG_BADGE01_GET; i < FLAG_BADGE01_GET + NUM_BADGES; i++)
+    {
+        if (FlagGet(i))
+            count++;
+    }
+    return count;
+}
+
+static const u16 *GetCustomTrainerCardPalette(void)
+{
+    const struct CardColors *colors = NULL;
+    u32 badges = CountPlayerBadges();
+
+    if (FlagGet(FLAG_SYS_GAME_CLEAR))
+        colors = &sDiamondCardColors;
+    else if (badges >= 8)
+        return sHoennTrainerCardGold_Pal;
+    else if (badges >= 6)
+        return sHoennTrainerCardSilver_Pal;
+    else if (badges >= 3)
+        return sHoennTrainerCardCopper_Pal; // Emerald's "bronze" card is grey-green; copper reads as bronze
+    else if (GetPlayerColorway() != COLORWAY_DEFAULT)
+        colors = &sColorwayCardColors[GetPlayerColorway()];
+    else
+        return gHoennTrainerCardGreen_Pal;
+
+    CpuCopy16(gHoennTrainerCardGreen_Pal, sCustomCardPal, sizeof(sCustomCardPal));
+    sCustomCardPal[9] = colors->body[0];
+    sCustomCardPal[10] = colors->body[1];
+    sCustomCardPal[11] = colors->body[2];
+    sCustomCardPal[12] = colors->body[3];
+    if (colors->tint[0] != 0)
+    {
+        sCustomCardPal[1] = colors->tint[0];
+        sCustomCardPal[2] = colors->tint[1];
+    }
+    if (colors->frame != 0)
+        sCustomCardPal[5] = colors->frame;
+    return sCustomCardPal;
+}
 
 static const u16 *const sKantoTrainerCardPals[] =
 {
@@ -1455,7 +1523,10 @@ static u8 SetCardBgsAndPals(void)
     case 2:
         if (sData->cardType != CARD_TYPE_FRLG)
         {
-            LoadPalette(sHoennTrainerCardPals[sData->trainerCard.stars], BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);
+            if (!sData->isLink) // Custom: colorway / badge-tier card
+                LoadPalette(GetCustomTrainerCardPalette(), BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);
+            else
+                LoadPalette(sHoennTrainerCardPals[sData->trainerCard.stars], BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);
             LoadPalette(sHoennTrainerCardBadges_Pal, BG_PLTT_ID(3), PLTT_SIZE_4BPP);
             if (sData->trainerCard.gender != MALE)
                 LoadPalette(sHoennTrainerCardFemaleBg_Pal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
@@ -1516,6 +1587,7 @@ static void DrawCardFrontOrBack(u16 *ptr)
                 dst[32 * i + j] = ptr[30 * i + j];
             else
                 dst[32 * i + j] = ptr[0];
+
         }
     }
     CopyBgTilemapBufferToVram(0);

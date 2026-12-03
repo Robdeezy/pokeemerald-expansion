@@ -27,6 +27,7 @@
 #include "metatile_behavior.h"
 #include "overworld.h"
 #include "palette.h"
+#include "colorway.h"
 #include "party_menu.h"
 #include "pokemon.h"
 #include "pokeball.h"
@@ -515,6 +516,8 @@ static const struct SpritePalette sObjectEventSpritePalettes[] = {
     {gObjectEventPal_Vigoroth,              OBJ_EVENT_PAL_TAG_VIGOROTH},
     {gObjectEventPal_EnemyZigzagoon,        OBJ_EVENT_PAL_TAG_ZIGZAGOON},
     {gObjectEventPal_May,                   OBJ_EVENT_PAL_TAG_MAY},
+    {gObjectEventPal_Brendan,               OBJ_EVENT_PAL_TAG_RIVAL_BRENDAN}, // Custom: rival colorway
+    {gObjectEventPal_May,                   OBJ_EVENT_PAL_TAG_RIVAL_MAY},
     {gObjectEventPal_MayReflection,         OBJ_EVENT_PAL_TAG_MAY_REFLECTION},
     {gObjectEventPal_MovingBox,             OBJ_EVENT_PAL_TAG_MOVING_BOX},
     {gObjectEventPal_CableCar,              OBJ_EVENT_PAL_TAG_CABLE_CAR},
@@ -3080,8 +3083,12 @@ static void SetPlayerAvatarObjectEventIdAndObjectId(u8 objectEventId, u8 spriteI
 }
 
 // Update sprite's palette, freeing old palette if necessary
-static u8 UpdateSpritePalette(const struct SpritePalette *spritePalette, struct Sprite *sprite)
+static u8 UpdateSpritePalette(const struct SpritePalette *basePalette, struct Sprite *sprite)
 {
+    // Custom: player/rival colorways
+    const struct SpritePalette colorwayPalette = {GetColorwayObjectEventPalette(basePalette->tag, basePalette->data), basePalette->tag};
+    const struct SpritePalette *spritePalette = &colorwayPalette;
+
     // Free palette if otherwise unused
     sprite->inUse = FALSE;
     FieldEffectFreePaletteIfUnused(sprite->oam.paletteNum);
@@ -3319,7 +3326,7 @@ u8 LoadObjectEventPalette(u16 paletteTag)
 u8 LoadObjectEventPaletteCopy(u16 originalTag, u16 copyTag)
 {
     u32 i = FindObjectEventPaletteIndexByTag(originalTag);
-    const struct SpritePalette palette = {sObjectEventSpritePalettes[i].data, copyTag};
+    const struct SpritePalette palette = {GetColorwayObjectEventPalette(originalTag, sObjectEventSpritePalettes[i].data), copyTag};
     return LoadSpritePalette(&palette);
 }
 
@@ -3351,9 +3358,11 @@ static void UNUSED LoadObjectEventPaletteSet(u16 *paletteTags)
 static u8 LoadSpritePaletteIfTagExists(const struct SpritePalette *spritePalette)
 {
     u8 paletteNum = IndexOfSpritePaletteTag(spritePalette->tag);
+    // Custom: player/rival colorways
+    const struct SpritePalette colorwayPalette = {GetColorwayObjectEventPalette(spritePalette->tag, spritePalette->data), spritePalette->tag};
     if (paletteNum != 0xFF) // don't load twice; return
         return paletteNum;
-    paletteNum = LoadSpritePalette(spritePalette);
+    paletteNum = LoadSpritePalette(&colorwayPalette);
     if (paletteNum != 0xFF)
         UpdateSpritePaletteWithWeather(paletteNum, FALSE);
     return paletteNum;
@@ -3364,7 +3373,7 @@ void PatchObjectPalette(u16 paletteTag, u8 paletteSlot)
     // paletteTag is assumed to exist in sObjectEventSpritePalettes
     u8 paletteIndex = FindObjectEventPaletteIndexByTag(paletteTag);
 
-    LoadPalette(sObjectEventSpritePalettes[paletteIndex].data, OBJ_PLTT_ID(paletteSlot), PLTT_SIZE_4BPP);
+    LoadPalette(GetColorwayObjectEventPalette(paletteTag, sObjectEventSpritePalettes[paletteIndex].data), OBJ_PLTT_ID(paletteSlot), PLTT_SIZE_4BPP);
 }
 
 void PatchObjectPaletteRange(const u16 *paletteTags, u8 minSlot, u8 maxSlot)

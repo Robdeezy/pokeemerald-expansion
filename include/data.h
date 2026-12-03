@@ -7,6 +7,7 @@
 #include "constants/pokeball.h"
 #include "difficulty.h"
 #include "debug.h"
+#include "colorway.h"
 
 #define MAX_TRAINER_ITEMS 4
 
@@ -393,7 +394,8 @@ static inline const u32 *GetTrainerFrontPicData(enum TrainerPicID trainerPic)
 
 static inline const u16 *GetTrainerFrontPicPalette(enum TrainerPicID trainerPic)
 {
-    return gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->paletteData;
+    // Custom: player colorway
+    return GetColorwayTrainerPicPalette(trainerPic, gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->paletteData, FALSE, FALSE);
 }
 
 static inline const struct Coords16 GetTrainerFrontPicMugshotCoords(enum TrainerPicID trainerPic)
@@ -421,9 +423,16 @@ static inline const union AnimCmd *const *GetTrainerBackPicAnims(enum TrainerPic
     return gTrainerPicInfo[SanitizeBackTrainerPic(trainerPic)].backPic->animation;
 }
 
+// Custom: same as GetTrainerFrontPicPalette, but Brendan/May use the rival's colorway
+static inline const u16 *GetRivalTrainerFrontPicPalette(enum TrainerPicID trainerPic)
+{
+    return GetColorwayTrainerPicPalette(trainerPic, gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->paletteData, FALSE, TRUE);
+}
+
 static inline const u16 *GetTrainerBackPicPalette(enum TrainerPicID trainerPic)
 {
-    return gTrainerPicInfo[SanitizeBackTrainerPic(trainerPic)].backPic->paletteData;
+    // Custom: player colorway
+    return GetColorwayTrainerPicPalette(trainerPic, gTrainerPicInfo[SanitizeBackTrainerPic(trainerPic)].backPic->paletteData, TRUE, FALSE);
 }
 
 #endif // GUARD_DATA_H

@@ -1149,7 +1149,8 @@ struct SaveBlock1
     // Custom: the single registeredItem became a list of items for SELECT (tx_registered_items_menu)
     /*0x496*/ u8 registeredItemLastSelected:4;
     /*0x496*/ u8 registeredItemListCount:4;
-    /*0x497*/ u8 unused_497;
+    /*0x497*/ u8 playerColorway:4; // Custom: see include/constants/colorway.h
+                u8 rivalColorway:4;
     /*0x498*/ struct ItemSlot pcItems[PC_ITEMS_COUNT];
     /*0x560 -> 0x848 is bag storage*/
     /*0x560*/ struct Bag bag;

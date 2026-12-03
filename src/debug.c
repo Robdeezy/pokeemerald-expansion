@@ -412,6 +412,8 @@ extern const u8 Debug_EventScript_WallyTutorial[];
 extern const u8 Debug_EventScript_PrintTimeOfDay[];
 extern const u8 Debug_EventScript_TellTheTime[];
 extern const u8 Debug_EventScript_FakeRTCNotEnabled[];
+extern const u8 Debug_EventScript_CyclePlayerColorway[];
+extern const u8 Debug_EventScript_CycleRivalColorway[];
 
 extern const u8 Debug_BerryPestsDisabled[];
 extern const u8 Debug_BerryWeedsDisabled[];
@@ -608,6 +610,8 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("Mining Minigame"),           DebugAction_ExecuteScript, Debug_EventScript_Mining_Minigame },
     { COMPOUND_STRING("Wally Tutorial"),            DebugAction_ExecuteScript, Debug_EventScript_WallyTutorial },
     { COMPOUND_STRING("Steven Multi"),              DebugAction_ExecuteScript, Debug_EventScript_Steven_Multi },
+    { COMPOUND_STRING("Player colorway"),           DebugAction_ExecuteScript, Debug_EventScript_CyclePlayerColorway },
+    { COMPOUND_STRING("Rival colorway"),            DebugAction_ExecuteScript, Debug_EventScript_CycleRivalColorway },
     { NULL }
 };
 

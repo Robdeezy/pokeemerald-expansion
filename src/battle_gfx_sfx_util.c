@@ -701,7 +701,7 @@ void DecompressTrainerFrontPic(enum TrainerPicID trainerPicId, enum BattlerId ba
 {
     enum BattlerPosition position = GetBattlerPosition(battler);
     DecompressDataWithHeaderWram(GetTrainerFrontPicData(trainerPicId), gMonSpritesGfxPtr->spritesGfx[position]);
-    LoadSpritePaletteWithTag(GetTrainerFrontPicPalette(trainerPicId), GetTrainerPicTag(trainerPicId, TRUE));
+    LoadSpritePaletteWithTag(GetRivalTrainerFrontPicPalette(trainerPicId), GetTrainerPicTag(trainerPicId, TRUE)); // Custom: opponents use the rival colorway
 }
 
 void FreeTrainerFrontPicPalette(enum TrainerPicID trainerPicId)

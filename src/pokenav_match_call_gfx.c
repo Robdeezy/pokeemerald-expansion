@@ -1246,7 +1246,7 @@ static void LoadCheckPageTrainerPic(struct Pokenav_MatchCallGfx *gfx)
     if (trainerPic >= 0)
     {
         DecompressDataWithHeaderWram(GetTrainerFrontPicData(trainerPic), gfx->trainerPicGfx);
-        memcpy(gfx->trainerPicPal, GetTrainerFrontPicPalette(trainerPic), 32);
+        memcpy(gfx->trainerPicPal, GetRivalTrainerFrontPicPalette(trainerPic), 32); // Custom: rival colorway
         cursor = RequestDma3Copy(gfx->trainerPicGfx, gfx->trainerPicGfxPtr, sizeof(gfx->trainerPicGfx), 1);
         LoadPalette(gfx->trainerPicPal, gfx->trainerPicPalOffset, sizeof(gfx->trainerPicPal));
         gfx->trainerPicSprite->data[0] = 0;

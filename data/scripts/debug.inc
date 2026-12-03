@@ -835,3 +835,22 @@ Debug_EventScript_TellTheTime_Text_0:
 
 DebugEventScript_PrintWeekday_Text_0:
 	.string "Time of day: {STR_VAR_1}$"
+
+@ Custom: colorway testing
+Debug_EventScript_CyclePlayerColorway::
+	callnative Debug_CyclePlayerColorway
+	msgbox Debug_EventScript_Text_PlayerColorway, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_CycleRivalColorway::
+	callnative Debug_CycleRivalColorway
+	msgbox Debug_EventScript_Text_RivalColorway, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_Text_PlayerColorway:
+	.string "Player colorway: {STR_VAR_1}$"
+
+Debug_EventScript_Text_RivalColorway:
+	.string "Rival colorway: {STR_VAR_1}$"

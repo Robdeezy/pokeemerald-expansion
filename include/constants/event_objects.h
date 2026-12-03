@@ -569,6 +569,8 @@ enum
 #define OBJ_EVENT_PAL_TAG_METEORITE               0x1131
 #define OBJ_EVENT_PAL_TAG_SEAGALLOP               0x1132
 #define OBJ_EVENT_PAL_TAG_SS_ANNE                 0x1133
+#define OBJ_EVENT_PAL_TAG_RIVAL_BRENDAN           0x1134 // Custom: own tag so the rival can have its own colorway
+#define OBJ_EVENT_PAL_TAG_RIVAL_MAY               0x1135
 
 #if OW_FOLLOWERS_POKEBALLS
 // Vanilla
