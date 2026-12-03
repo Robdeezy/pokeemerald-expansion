@@ -510,16 +510,22 @@ void CompactPCItems(void)
     BagPocket_CompactItems(&dummyPocket);
 }
 
+// Custom: swaps the bike in every slot of the registered items list
 void SwapRegisteredBike(void)
 {
-    switch (gSaveBlock1Ptr->registeredItem)
+    u32 i;
+
+    for (i = 0; i < REGISTERED_ITEMS_MAX; i++)
     {
-    case ITEM_MACH_BIKE:
-        gSaveBlock1Ptr->registeredItem = ITEM_ACRO_BIKE;
-        break;
-    case ITEM_ACRO_BIKE:
-        gSaveBlock1Ptr->registeredItem = ITEM_MACH_BIKE;
-        break;
+        switch (gSaveBlock1Ptr->registeredItems[i].itemId)
+        {
+        case ITEM_MACH_BIKE:
+            gSaveBlock1Ptr->registeredItems[i].itemId = ITEM_ACRO_BIKE;
+            break;
+        case ITEM_ACRO_BIKE:
+            gSaveBlock1Ptr->registeredItems[i].itemId = ITEM_MACH_BIKE;
+            break;
+        }
     }
 }
 

@@ -136,6 +136,7 @@ enum PartyBattleOrder
 #define SAVED_TRENDS_COUNT 5
 #define PYRAMID_BAG_ITEMS_COUNT 10
 #define ROAMER_COUNT 1 // Number of maximum concurrent active roamers
+#define REGISTERED_ITEMS_MAX 10 // Custom: items registered to SELECT (tx_registered_items_menu). At most 15.
 
 enum BagCounts
 {

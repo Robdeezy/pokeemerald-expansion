@@ -48,6 +48,7 @@
 #include "berry_powder.h"
 #include "mystery_gift.h"
 #include "union_room_chat.h"
+#include "tx_registered_items_menu.h"
 #include "constants/map_groups.h"
 #include "constants/items.h"
 #include "difficulty.h"
@@ -200,7 +201,7 @@ void NewGameInitData(void)
     ZeroPlayerPartyMons();
     ResetPokemonStorageSystem();
     DeactivateAllRoamers();
-    gSaveBlock1Ptr->registeredItem = ITEM_NONE;
+    TxRegItemsMenu_RegisteredItemsMenuNewGame(); // Custom
     ClearBag();
     NewGameInitPCItems();
     ClearPokeblocks();

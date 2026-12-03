@@ -44,6 +44,7 @@
 #include "task.h"
 #include "text_window.h"
 #include "menu_helpers.h"
+#include "tx_registered_items_menu.h"
 #include "window.h"
 #include "apprentice.h"
 #include "battle_pike.h"
@@ -1030,7 +1031,7 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
         else
         {
             // Print registered icon
-            if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemSlot.itemId)
+            if (TxRegItemsMenu_CheckRegisteredHasItem(itemSlot.itemId)) // Custom: several registered items
                 BlitBitmapToWindow(windowId, sRegisteredSelect_Gfx, 96, y - 1, 24, 16);
         }
     }
@@ -1717,7 +1718,7 @@ static void OpenContextMenu(u8 taskId)
                 gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
                 gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_KeyItemsPocket);
                 memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_KeyItemsPocket, sizeof(sContextMenuItems_KeyItemsPocket));
-                if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId)
+                if (TxRegItemsMenu_CheckRegisteredHasItem(gSpecialVar_ItemId)) // Custom
                     gBagMenu->contextMenuItemsBuffer[1] = ACTION_DESELECT;
                 if (gSpecialVar_ItemId == ITEM_MACH_BIKE || gSpecialVar_ItemId == ITEM_ACRO_BIKE || gSpecialVar_ItemId == ITEM_BICYCLE)
                 {
@@ -2029,16 +2030,23 @@ static void Task_RemoveItemFromBag(u8 taskId)
     }
 }
 
+// Custom: REGISTER adds the item to the SELECT list, DESELECT takes it off (tx_registered_items_menu)
 static void ItemMenu_Register(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
     u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];
     u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];
 
-    if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId)
-        gSaveBlock1Ptr->registeredItem = ITEM_NONE;
-    else
-        gSaveBlock1Ptr->registeredItem = gSpecialVar_ItemId;
+    if (TxRegItemsMenu_CheckRegisteredHasItem(gSpecialVar_ItemId))
+    {
+        TxRegItemsMenu_RemoveRegisteredItem(gSpecialVar_ItemId);
+    }
+    else if (!TxRegItemsMenu_AddRegisteredItem(gSpecialVar_ItemId))
+    {
+        RemoveContextWindow();
+        DisplayItemMessage(taskId, FONT_NORMAL, COMPOUND_STRING("You already have too\nmany items registered!"), HandleErrorMessage);
+        return;
+    }
     DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
@@ -2166,30 +2174,39 @@ static void Task_ItemContext_GiveToPC(u8 taskId)
 
 #define tUsingRegisteredKeyItem data[3] // See usage in item_use.c
 
-bool8 UseRegisteredKeyItemOnField(void)
+// Custom: registered items can't be used from SELECT in these places
+bool8 CanUseRegisteredItemsHere(void)
+{
+    return !(InUnionRoom() == TRUE || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InBattlePike() || InMultiPartnerRoom() == TRUE);
+}
+
+// Custom: uses the item in the given slot of the registered items list
+bool8 UseRegisteredKeyItemOnField(u8 slot)
 {
     u8 taskId;
+    u16 registeredItem;
 
-    if (InUnionRoom() == TRUE || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InBattlePike() || InMultiPartnerRoom() == TRUE)
+    if (!CanUseRegisteredItemsHere())
         return FALSE;
     HideMapNamePopUpWindow();
     ChangeBgY_ScreenOff(0, 0, BG_COORD_SET);
-    if (gSaveBlock1Ptr->registeredItem != ITEM_NONE)
+    registeredItem = (slot < REGISTERED_ITEMS_MAX) ? gSaveBlock1Ptr->registeredItems[slot].itemId : ITEM_NONE;
+    if (registeredItem != ITEM_NONE)
     {
-        if (CheckBagHasItem(gSaveBlock1Ptr->registeredItem, 1) == TRUE)
+        if (CheckBagHasItem(registeredItem, 1) == TRUE)
         {
             LockPlayerFieldControls();
             FreezeObjectEvents();
             PlayerFreeze();
             StopPlayerAvatar();
-            gSpecialVar_ItemId = gSaveBlock1Ptr->registeredItem;
-            taskId = CreateTask(GetItemFieldFunc(gSaveBlock1Ptr->registeredItem), 8);
+            gSpecialVar_ItemId = registeredItem;
+            taskId = CreateTask(GetItemFieldFunc(registeredItem), 8);
             gTasks[taskId].tUsingRegisteredKeyItem = TRUE;
             return TRUE;
         }
         else
         {
-            gSaveBlock1Ptr->registeredItem = ITEM_NONE;
+            TxRegItemsMenu_RemoveRegisteredItem(registeredItem);
         }
     }
     ScriptContext_SetupScript(EventScript_SelectWithoutRegisteredItem);

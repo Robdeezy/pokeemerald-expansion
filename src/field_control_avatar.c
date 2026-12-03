@@ -34,6 +34,7 @@
 #include "start_menu.h"
 #include "trainer_see.h"
 #include "trainer_hill.h"
+#include "tx_registered_items_menu.h"
 #include "vs_seeker.h"
 #include "wild_encounter.h"
 #include "wild_encounter_ow.h"
@@ -234,8 +235,22 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
     if (input->tookStep && TryFindHiddenPokemon())
         return TRUE;
 
-    if (input->pressedSelectButton && UseRegisteredKeyItemOnField() == TRUE)
-        return TRUE;
+    // Custom: with more than one registered item, SELECT opens a list of them
+    if (input->pressedSelectButton)
+    {
+        if (gSaveBlock1Ptr->registeredItemListCount > 1)
+        {
+            if (CanUseRegisteredItemsHere())
+            {
+                TxRegItemsMenu_OpenMenu();
+                return TRUE;
+            }
+        }
+        else if (UseRegisteredKeyItemOnField(0) == TRUE)
+        {
+            return TRUE;
+        }
+    }
 
     if (input->pressedRButton && TryStartDexNavSearch())
         return TRUE;
