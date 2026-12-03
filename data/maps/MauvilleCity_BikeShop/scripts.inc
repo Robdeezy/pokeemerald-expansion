@@ -156,13 +156,8 @@ MauvilleCity_BikeShop_Text_ExplainHybridBike:
 	.string "MACH BIKE and the ACRO BIKE.\p"
 	.string "But choosing one always meant\n"
 	.string "giving up the other…\p"
-#if OW_BICYCLE_MODE == BICYCLE_MODE_SWAP
-	.string "So I built a single BIKE that can\n"
-	.string "switch between the two!\p"
-#else
 	.string "So I combined the best of both\n"
 	.string "into a single BIKE!\p"
-#endif
 	.string "It's my finest work yet, and\n"
 	.string "it's all yours!$"
 
