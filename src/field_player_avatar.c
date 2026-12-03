@@ -1130,11 +1130,18 @@ static void PlayerAvatarTransition_Normal(struct ObjectEvent *objEvent)
     SetPlayerAvatarStateMask(PLAYER_AVATAR_FLAG_ON_FOOT);
 }
 
+// Custom: getting on the Bicycle asks for both bikes at once. The Mach transition runs
+// first and the Acro one last, so the player ends up with the Acro sprite and both flags.
+static bool32 IsHybridBikeTransition(void)
+{
+    return (gPlayerAvatar.transitionFlags & PLAYER_AVATAR_FLAG_BIKE) == PLAYER_AVATAR_FLAG_BIKE;
+}
+
 static void PlayerAvatarTransition_MachBike(struct ObjectEvent *objEvent)
 {
     ObjectEventSetGraphicsId(objEvent, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_STATE_MACH_BIKE));
     ObjectEventTurn(objEvent, objEvent->movementDirection);
-    if (IS_FRLG)
+    if (IS_FRLG || IsHybridBikeTransition())
         SetPlayerAvatarStateMask(PLAYER_AVATAR_FLAG_BIKE);
     else
         SetPlayerAvatarStateMask(PLAYER_AVATAR_FLAG_MACH_BIKE);
@@ -1145,10 +1152,15 @@ static void PlayerAvatarTransition_AcroBike(struct ObjectEvent *objEvent)
 {
     ObjectEventSetGraphicsId(objEvent, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_STATE_ACRO_BIKE));
     ObjectEventTurn(objEvent, objEvent->movementDirection);
-    if (IS_FRLG)
+    if (IS_FRLG || IsHybridBikeTransition())
         SetPlayerAvatarStateMask(PLAYER_AVATAR_FLAG_BIKE);
     else
         SetPlayerAvatarStateMask(PLAYER_AVATAR_FLAG_ACRO_BIKE);
+    // Custom: the hybrid and the Acro Bike share a sprite, so remember which one this is
+    if (!IS_FRLG && IsHybridBikeTransition())
+        FlagSet(FLAG_RIDING_HYBRID_BIKE);
+    else
+        FlagClear(FLAG_RIDING_HYBRID_BIKE);
     BikeClearState(0, 0);
     Bike_HandleBumpySlopeJump();
 }
@@ -1696,6 +1708,11 @@ u16 GetPlayerAvatarGraphicsIdByCurrentState(void)
 void SetPlayerAvatarExtraStateTransition(u16 graphicsId, u8 transitionFlag)
 {
     u8 stateFlag = GetPlayerAvatarStateTransitionByGraphicsId(graphicsId, gPlayerAvatar.gender);
+
+    // Custom: returning to the field rebuilds the bike from the sprite, and the
+    // hybrid Bicycle uses the Acro sprite, so ask for both bikes again
+    if (!IS_FRLG && stateFlag == PLAYER_AVATAR_FLAG_ACRO_BIKE && FlagGet(FLAG_RIDING_HYBRID_BIKE))
+        stateFlag = PLAYER_AVATAR_FLAG_BIKE;
 
     gPlayerAvatar.transitionFlags |= stateFlag | transitionFlag;
     DoPlayerAvatarTransition();

@@ -55,8 +55,8 @@
 #define FLAG_PARTY_MOVES     0x21 // Flag for Move reminder in party
 #define FLAG_EGG_MOVE_TUTOR  0x22 // If set, the move reminder will remind Egg moves instead of level moves
 #define FLAG_FALLARBOR_RIVAL 0x23 // Flag used for the Fallarbor Rival event
-#define FLAG_UNUSED_0x024    0x24 // Unused Flag
-#define FLAG_UNUSED_0x025    0x25 // Unused Flag
+#define FLAG_RIDING_HYBRID_BIKE 0x24 // Custom: last bike ridden was the hybrid Bicycle, so it is restored after menus and battles
+#define FLAG_BICYCLE_ACRO_MODE 0x25 // Custom: with BICYCLE_MODE_SWAP, the BIKE was last ridden as an Acro Bike
 #define FLAG_UNUSED_0x026    0x26 // Unused Flag
 #define FLAG_UNUSED_0x027    0x27 // Unused Flag
 #define FLAG_UNUSED_0x028    0x28 // Unused Flag

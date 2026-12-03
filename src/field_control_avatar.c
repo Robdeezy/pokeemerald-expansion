@@ -100,6 +100,7 @@ void FieldClearPlayerInput(struct FieldInput *input)
     input->input_field_1_1 = FALSE;
     input->input_field_1_2 = FALSE;
     input->input_field_1_3 = FALSE;
+    input->pressedLButton = FALSE;
     input->dpadDirection = 0;
 }
 
@@ -123,6 +124,9 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
                 input->pressedBButton = TRUE;
             if (newKeys & R_BUTTON)
                 input->pressedRButton = TRUE;
+            // Custom: with the L=A button mode, L already acts as A
+            if ((newKeys & L_BUTTON) && gSaveBlock2Ptr->optionsButtonMode != OPTIONS_BUTTON_MODE_L_EQUALS_A)
+                input->pressedLButton = TRUE;
         }
 
         if (heldKeys & (DPAD_UP | DPAD_DOWN | DPAD_LEFT | DPAD_RIGHT))
@@ -251,6 +255,11 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
             return TRUE;
         }
     }
+
+    // Custom: L switches the BIKE between Mach and Acro. It returns FALSE so the
+    // field controls are not locked, as nothing would unlock them.
+    if (input->pressedLButton && TrySwapBicycleMode())
+        return FALSE;
 
     if (input->pressedRButton && TryStartDexNavSearch())
         return TRUE;

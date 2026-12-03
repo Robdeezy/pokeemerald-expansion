@@ -5,6 +5,11 @@
 #define OW_RUNNING_INDOORS          GEN_LATEST  // In Gen4+, players are allowed to run indoors.
 #define SLOW_MOVEMENT_ON_STAIRS     FALSE       // If enabled, the player will move slower up/down stairs like in FR
 
+// Custom: how Rydel's BIKE (ITEM_BICYCLE) rides outside FRLG
+#define BICYCLE_MODE_HYBRID 0 // One bike with Acro Bike controls and tricks, that speeds up like the Mach Bike.
+#define BICYCLE_MODE_SWAP   1 // Rides as a Mach Bike or an Acro Bike; press L while standing still on it to switch.
+#define OW_BICYCLE_MODE     BICYCLE_MODE_HYBRID // [BICYCLE_MODE_HYBRID, BICYCLE_MODE_SWAP]
+
 // Other settings
 #define OW_POISON_DAMAGE                GEN_4      // In Gen4, Pokémon no longer faint from Poison in the overworld. In Gen5+, they no longer take damage at all.
 #define OW_DOUBLE_APPROACH_WITH_ONE_MON FALSE      // If enabled, you can be spotted by two trainers at the same time even if you only have one eligible Pokémon in your party.

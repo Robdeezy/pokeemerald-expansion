@@ -13969,10 +13969,17 @@ const struct ItemInfo gItemsInfo[] =
     {
         .name = ITEM_NAME("Bike"),
         .price = 0,
+    #if OW_BICYCLE_MODE == BICYCLE_MODE_SWAP // Custom: depends on how the BIKE rides
         .description = COMPOUND_STRING(
-            "A folding bicycle\n"
-            "that is faster than\n"
-            "the Running Shoes."),
+            "Rydel's bike that\n"
+            "switches between\n"
+            "Mach and Acro."),
+    #else
+        .description = COMPOUND_STRING(
+            "Rydel's hybrid of\n"
+            "the Mach Bike and\n"
+            "the Acro Bike."),
+    #endif
         .importance = 1,
         .pocket = POCKET_KEY_ITEMS,
         .type = ITEM_USE_FIELD,

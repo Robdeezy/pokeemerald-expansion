@@ -85,6 +85,8 @@ extern bool8 gUnusedBikeCameraAheadPanback;
 
 // Exported ROM declarations
 void MovePlayerOnBike(enum Direction direction, u16 newKeys, u16 heldKeys);
+bool32 IsPlayerOnHybridBike(void); // Custom
+bool32 TrySwapBicycleMode(void); // Custom
 void Bike_TryAcroBikeHistoryUpdate(u16 newKeys, u16 heldKeys);
 bool8 IsBikingDisallowedByPlayer(void);
 bool8 IsPlayerNotUsingAcroBikeOnBumpySlope(void);

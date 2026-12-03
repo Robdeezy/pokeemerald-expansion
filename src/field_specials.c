@@ -2,6 +2,7 @@
 #include "debug.h"
 #include "malloc.h"
 #include "battle.h"
+#include "bike.h"
 #include "battle_special.h"
 #include "cable_club.h"
 #include "data.h"
@@ -217,6 +218,8 @@ void Special_BeginCyclingRoadChallenge(void)
 
 u16 GetPlayerAvatarBike(void)
 {
+    if (IsPlayerOnHybridBike()) // Custom: the Bicycle counts as a Mach Bike on Cycling Road
+        return 2;
     if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_ACRO_BIKE))
         return 1;
     if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE))

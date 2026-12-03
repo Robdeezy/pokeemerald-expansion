@@ -10,6 +10,10 @@
 #include "sound.h"
 #include "wild_encounter.h"
 #include "wild_encounter_ow.h"
+#include "event_data.h"
+#include "follower_npc.h"
+#include "item.h"
+#include "constants/items.h"
 #include "constants/songs.h"
 
 // this file's functions
@@ -157,10 +161,110 @@ static const struct BikeHistoryInputInfo sAcroBikeTricksList[] =
     {DIR_EAST, B_BUTTON, 0xF, 0xF, sAcroBikeJumpTimerList, sAcroBikeJumpTimerList, DIR_EAST},
 };
 
+// Custom: speed step of the hybrid Bicycle, an index into sMachBikeSpeeds
+static EWRAM_DATA u8 sHybridBikeSpeed = 0;
+
 // code
+
+// Custom: outside FRLG, the Bicycle sets both bike flags and rides as a hybrid:
+// Acro Bike controls and tricks, with Mach Bike speed-up when riding normally.
+bool32 IsPlayerOnHybridBike(void)
+{
+    return !IS_FRLG && (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_BIKE) == PLAYER_AVATAR_FLAG_BIKE;
+}
+
+static void HybridBikeTransition_Moving(enum Direction direction)
+{
+    enum Collision collision;
+    struct ObjectEvent *playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
+
+    if (CanBikeFaceDirOnMetatile(direction, playerObjEvent->currentMetatileBehavior) == 0)
+    {
+        sHybridBikeSpeed = 0;
+        AcroBikeTransition_FaceDirection(playerObjEvent->movementDirection);
+        return;
+    }
+    collision = GetBikeCollision(direction);
+    if (collision > COLLISION_NONE && collision < COLLISION_VERTICAL_RAIL)
+    {
+        sHybridBikeSpeed = 0;
+        if (collision == COLLISION_LEDGE_JUMP)
+            PlayerJumpLedge(direction);
+        else if (collision == COLLISION_OBJECT_EVENT && IsPlayerCollidingWithFarawayIslandMew(direction))
+            PlayerOnBikeCollideWithFarawayIslandMew(direction);
+        else if (collision < COLLISION_STOP_SURFING || collision > COLLISION_ROTATING_GATE)
+            PlayerOnBikeCollide(direction);
+    }
+    else
+    {
+        // Speed up like the Mach Bike, slowing down on rock stairs
+        if (ObjectMovingOnRockStairs(playerObjEvent, direction) && sHybridBikeSpeed > 1)
+            sHybridBikeSpeed--;
+        sMachBikeSpeedCallbacks[sHybridBikeSpeed](direction);
+        if (sHybridBikeSpeed < ARRAY_COUNT(sMachBikeSpeeds) - 1)
+            sHybridBikeSpeed++;
+    }
+}
+
+static void MovePlayerOnHybridBike(enum Direction direction, u16 newKeys, u16 heldKeys)
+{
+    enum AcroTransition transition = CheckMovementInputAcroBike(&direction, newKeys, heldKeys);
+
+    if (transition == ACRO_TRANS_MOVING && gPlayerAvatar.acroBikeState == ACRO_STATE_NORMAL)
+    {
+        HybridBikeTransition_Moving(direction);
+    }
+    else
+    {
+        // Stopping, turning or any trick loses the built-up speed
+        sHybridBikeSpeed = 0;
+        sAcroBikeTransitions[transition](direction);
+    }
+}
+
+// Custom: with BICYCLE_MODE_SWAP, L switches the BIKE between Mach and Acro while standing still on it
+bool32 TrySwapBicycleMode(void)
+{
+    u8 tile = gObjectEvents[gPlayerAvatar.objectEventId].currentMetatileBehavior;
+    u8 newBike;
+
+    if (IS_FRLG || OW_BICYCLE_MODE != BICYCLE_MODE_SWAP || !CheckBagHasItem(ITEM_BICYCLE, 1))
+        return FALSE;
+
+    if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_MACH_BIKE)
+        newBike = PLAYER_AVATAR_FLAG_ACRO_BIKE;
+    else if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_ACRO_BIKE)
+        newBike = PLAYER_AVATAR_FLAG_MACH_BIKE;
+    else
+        return FALSE;
+
+    // Only while standing still on plain ground, not mid-trick or on rails and slopes
+    if (gPlayerAvatar.tileTransitionState != T_NOT_MOVING
+     || gPlayerAvatar.acroBikeState != ACRO_STATE_NORMAL
+     || MetatileBehavior_IsBumpySlope(tile)
+     || MetatileBehavior_IsMuddySlope(tile)
+     || MetatileBehavior_IsCyclingRoadPullDownTile(tile)
+     || MetatileBehavior_IsVerticalRail(tile)
+     || MetatileBehavior_IsHorizontalRail(tile)
+     || MetatileBehavior_IsIsolatedVerticalRail(tile)
+     || MetatileBehavior_IsIsolatedHorizontalRail(tile))
+        return FALSE;
+
+    PlaySE(SE_BIKE_BELL);
+    SetPlayerAvatarTransitionFlags(newBike);
+    if (newBike == PLAYER_AVATAR_FLAG_ACRO_BIKE)
+        FlagSet(FLAG_BICYCLE_ACRO_MODE);
+    else
+        FlagClear(FLAG_BICYCLE_ACRO_MODE);
+    FollowerNPC_HandleBike();
+    return TRUE;
+}
+
 void MovePlayerOnBike(enum Direction direction, u16 newKeys, u16 heldKeys)
 {
-    if ((gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_MACH_BIKE) && (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_ACRO_BIKE))
+    if (IsPlayerOnHybridBike())
+        MovePlayerOnHybridBike(direction, newKeys, heldKeys);
+    else if ((gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_MACH_BIKE) && (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_ACRO_BIKE))
         MovePlayerOnStandardBike(direction, newKeys, heldKeys);
     else if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_MACH_BIKE)
         MovePlayerOnMachBike(direction, newKeys, heldKeys);
@@ -1305,6 +1409,7 @@ void BikeClearState(int newDirHistory, int newAbStartHistory)
     gPlayerAvatar.directionHistory = newDirHistory;
     gPlayerAvatar.abStartSelectHistory = newAbStartHistory;
     gPlayerAvatar.lastSpinTile = 0;
+    sHybridBikeSpeed = 0;
 
     for (i = 0; i < ARRAY_COUNT(gPlayerAvatar.dirTimerHistory); i++)
         gPlayerAvatar.dirTimerHistory[i] = 0;
@@ -1332,6 +1437,9 @@ enum PlayerSpeed GetPlayerSpeed(void)
 
     memcpy(machSpeeds, sMachBikeSpeeds, sizeof(machSpeeds));
 
+    // Custom: hybrid Bicycle, Mach speeds while riding normally, Acro speed during tricks
+    if (IsPlayerOnHybridBike())
+        return (gPlayerAvatar.acroBikeState == ACRO_STATE_NORMAL) ? machSpeeds[sHybridBikeSpeed] : PLAYER_SPEED_FASTER;
     if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_MACH_BIKE)
         return machSpeeds[gPlayerAvatar.bikeFrameCounter];
     else if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_ACRO_BIKE)

@@ -4,7 +4,7 @@ MauvilleCity_BikeShop_MapScripts::
 MauvilleCity_BikeShop_EventScript_Rydel::
 	lock
 	faceplayer
-	goto_if_set FLAG_RECEIVED_BIKE, MauvilleCity_BikeShop_EventScript_AskSwitchBikes
+	goto_if_set FLAG_RECEIVED_BIKE, MauvilleCity_BikeShop_EventScript_HowsTheBike
 	goto_if_set FLAG_DECLINED_BIKE, MauvilleCity_BikeShop_EventScript_SkipGreeting
 	msgbox MauvilleCity_BikeShop_Text_RydelGreeting, MSGBOX_DEFAULT
 	msgbox MauvilleCity_BikeShop_Text_DidYouComeFromFarAway, MSGBOX_YESNO
@@ -18,13 +18,19 @@ MauvilleCity_BikeShop_EventScript_SkipGreeting::
 	goto_if_eq VAR_RESULT, NO, MauvilleCity_BikeShop_EventScript_NotFar
 	end
 
-MauvilleCity_BikeShop_EventScript_ChooseBike::
-	message MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne
-	waitmessage
-	multichoice 21, 8, MULTI_BIKE, TRUE
-	switch VAR_RESULT
-	case 0, MauvilleCity_BikeShop_EventScript_GetMachBike
-	case 1, MauvilleCity_BikeShop_EventScript_GetAcroBike
+@ Custom: Rydel gives one hybrid BIKE (ITEM_BICYCLE) instead of a choice between the MACH and ACRO BIKES
+MauvilleCity_BikeShop_EventScript_GiveBike::
+	msgbox MauvilleCity_BikeShop_Text_ExplainHybridBike, MSGBOX_DEFAULT
+	giveitem ITEM_BICYCLE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_RECEIVED_BIKE
+	msgbox MauvilleCity_BikeShop_Text_HowHybridBikeWorks, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_BikeShop_EventScript_HowsTheBike::
+	msgbox MauvilleCity_BikeShop_Text_HowsTheBike, MSGBOX_DEFAULT
+	release
 	end
 
 MauvilleCity_BikeShop_EventScript_NotFar::
@@ -34,66 +40,7 @@ MauvilleCity_BikeShop_EventScript_NotFar::
 	end
 
 MauvilleCity_BikeShop_EventScript_YesFar::
-	setflag FLAG_RECEIVED_BIKE
-	goto MauvilleCity_BikeShop_EventScript_ChooseBike
-	end
-
-MauvilleCity_BikeShop_EventScript_GetMachBike::
-	msgbox MauvilleCity_BikeShop_Text_ChoseMachBike, MSGBOX_DEFAULT
-	giveitem ITEM_MACH_BIKE
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	goto MauvilleCity_BikeShop_EventScript_ComeBackToSwitchBikes
-	end
-
-MauvilleCity_BikeShop_EventScript_GetAcroBike::
-	msgbox MauvilleCity_BikeShop_Text_ChoseAcroBike, MSGBOX_DEFAULT
-	giveitem ITEM_ACRO_BIKE
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	goto MauvilleCity_BikeShop_EventScript_ComeBackToSwitchBikes
-	end
-
-MauvilleCity_BikeShop_EventScript_ComeBackToSwitchBikes::
-	msgbox MauvilleCity_BikeShop_Text_ComeBackToSwitchBikes, MSGBOX_DEFAULT
-	special SwapRegisteredBike
-	release
-	end
-
-MauvilleCity_BikeShop_EventScript_AskSwitchBikes::
-	msgbox MauvilleCity_BikeShop_Text_WantToSwitchBikes, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, MauvilleCity_BikeShop_EventScript_SwitchBikes
-	goto_if_eq VAR_RESULT, NO, MauvilleCity_BikeShop_EventScript_KeepBike
-	end
-
-@ If the player does not have a bike on them Rydel assumes its stored in the PC
-MauvilleCity_BikeShop_EventScript_SwitchBikes::
-	msgbox MauvilleCity_BikeShop_Text_IllSwitchBikes, MSGBOX_DEFAULT
-	checkitem ITEM_ACRO_BIKE
-	goto_if_eq VAR_RESULT, TRUE, MauvilleCity_BikeShop_EventScript_SwitchAcroForMach
-	checkitem ITEM_MACH_BIKE
-	goto_if_eq VAR_RESULT, TRUE, MauvilleCity_BikeShop_EventScript_SwitchMachForAcro
-	msgbox MauvilleCity_BikeShop_Text_OhYourBikeIsInPC, MSGBOX_DEFAULT
-	release
-	end
-
-MauvilleCity_BikeShop_EventScript_KeepBike::
-	msgbox MauvilleCity_BikeShop_Text_HappyYouLikeIt, MSGBOX_DEFAULT
-	release
-	end
-
-MauvilleCity_BikeShop_EventScript_SwitchAcroForMach::
-	incrementgamestat GAME_STAT_TRADED_BIKES
-	msgbox MauvilleCity_BikeShop_Text_ExchangedAcroForMach, MSGBOX_DEFAULT
-	removeitem ITEM_ACRO_BIKE
-	giveitem ITEM_MACH_BIKE
-	goto MauvilleCity_BikeShop_EventScript_ComeBackToSwitchBikes
-	end
-
-MauvilleCity_BikeShop_EventScript_SwitchMachForAcro::
-	incrementgamestat GAME_STAT_TRADED_BIKES
-	msgbox MauvilleCity_BikeShop_Text_ExchangedMachForAcro, MSGBOX_DEFAULT
-	removeitem ITEM_MACH_BIKE
-	giveitem ITEM_ACRO_BIKE
-	goto MauvilleCity_BikeShop_EventScript_ComeBackToSwitchBikes
+	goto MauvilleCity_BikeShop_EventScript_GiveBike
 	end
 
 MauvilleCity_BikeShop_EventScript_Assistant::
@@ -192,7 +139,8 @@ MauvilleCity_BikeShop_Text_GuessYouDontNeedBike:
 	.string "Then, I guess you have no need for\n"
 	.string "any of my BIKES.$"
 
-MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne:
+@ Custom: texts for the hybrid BIKE
+MauvilleCity_BikeShop_Text_ExplainHybridBike:
 	.string "RYDEL: Hm, hm… … … … …\p"
 	.string "You're saying that you came all this\n"
 	.string "way from LITTLEROOT?\p"
@@ -203,57 +151,72 @@ MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne:
 	.string "gentle caress of the wind!\p"
 	.string "I'll tell you what!\n"
 	.string "I'll give you a BIKE!\p"
-	.string "Oh, wait a second!\p"
-	.string "I forgot to tell you that there are\n"
-	.string "two kinds of BIKES!\p"
-	.string "They are the MACH BIKE and\n"
-	.string "the ACRO BIKE!\p"
-	.string "The MACH BIKE is for cyclists who want\n"
-	.string "to feel the wind with their bodies!\p"
-	.string "And an ACRO BIKE is for those who\n"
-	.string "prefer technical rides!\p"
-	.string "I'm a real sweetheart, so you can\n"
-	.string "have whichever one you like!\p"
-	.string "Which one will you choose?$"
+	.string "And not just any BIKE, either!\p"
+	.string "I used to build two kinds, the\n"
+	.string "MACH BIKE and the ACRO BIKE.\p"
+	.string "But choosing one always meant\n"
+	.string "giving up the other…\p"
+#if OW_BICYCLE_MODE == BICYCLE_MODE_SWAP
+	.string "So I built a single BIKE that can\n"
+	.string "switch between the two!\p"
+#else
+	.string "So I combined the best of both\n"
+	.string "into a single BIKE!\p"
+#endif
+	.string "It's my finest work yet, and\n"
+	.string "it's all yours!$"
 
-MauvilleCity_BikeShop_Text_ChoseMachBike:
-	.string "{PLAYER} chose the MACH BIKE.$"
-
-MauvilleCity_BikeShop_Text_ChoseAcroBike:
-	.string "{PLAYER} chose the ACRO BIKE.$"
-
-MauvilleCity_BikeShop_Text_ComeBackToSwitchBikes:
-	.string "RYDEL: If you get the urge to switch\n"
-	.string "BIKES, just come see me!$"
-
-MauvilleCity_BikeShop_Text_WantToSwitchBikes:
-	.string "RYDEL: Oh? Were you thinking about\n"
-	.string "switching BIKES?$"
-
-MauvilleCity_BikeShop_Text_IllSwitchBikes:
-	.string "RYDEL: Okay, no problem!\n"
-	.string "I'll switch BIKES for you!$"
-
-MauvilleCity_BikeShop_Text_ExchangedMachForAcro:
-	.string "{PLAYER} got the MACH BIKE exchanged\n"
-	.string "for an ACRO BIKE.$"
-
-MauvilleCity_BikeShop_Text_ExchangedAcroForMach:
-	.string "{PLAYER} got the ACRO BIKE exchanged\n"
-	.string "for a MACH BIKE.$"
-
-MauvilleCity_BikeShop_Text_HappyYouLikeIt:
-	.string "RYDEL: Good, good!\n"
-	.string "I'm happy that you like it!$"
-
-MauvilleCity_BikeShop_Text_OhYourBikeIsInPC:
-	.string "Oh? What happened to that BIKE\n"
-	.string "I gave you?\p"
-	.string "Oh, I get it, you stored it using your PC.\p"
-	.string "Well, take it out of PC storage,\n"
-	.string "and I'll be happy to exchange it!\p"
+#if OW_BICYCLE_MODE == BICYCLE_MODE_SWAP
+MauvilleCity_BikeShop_Text_HowHybridBikeWorks:
+	.string "RYDEL: Let me tell you how it works!\p"
+	.string "Stop and press the L Button, and it\n"
+	.string "switches between MACH and ACRO.\p"
+	.string "As a MACH BIKE, it picks up speed\n"
+	.string "the longer you ride.\p"
+	.string "Get going fast enough, and you can\n"
+	.string "zip up sandy slopes and race over\l"
+	.string "cracked floors!\p"
+	.string "As an ACRO BIKE, press the B Button\n"
+	.string "to do tricks!\p"
+	.string "Pop a wheelie, hold B to bunny hop,\n"
+	.string "or press B and the + Control Pad\l"
+	.string "together to jump!\p"
+	.string "Bunny hops will get you along narrow\n"
+	.string "rails and over bumpy slopes, too.\p"
+	.string "There are handbooks on both styles\n"
+	.string "in the back if you need a refresher.\p"
 	.string "May the wind always be at your back\n"
 	.string "on your adventure!$"
+
+MauvilleCity_BikeShop_Text_HowsTheBike:
+	.string "RYDEL: How's that BIKE treating you?\p"
+	.string "Remember, stop and press the\n"
+	.string "L Button to switch styles!$"
+#else
+MauvilleCity_BikeShop_Text_HowHybridBikeWorks:
+	.string "RYDEL: Let me tell you how it works!\p"
+	.string "Just keep riding, and it'll pick up\n"
+	.string "speed like a MACH BIKE.\p"
+	.string "Get going fast enough, and you can\n"
+	.string "zip up sandy slopes and race over\l"
+	.string "cracked floors!\p"
+	.string "Press the B Button, and it does\n"
+	.string "tricks like an ACRO BIKE!\p"
+	.string "Pop a wheelie, hold B to bunny hop,\n"
+	.string "or press B and the + Control Pad\l"
+	.string "together to jump!\p"
+	.string "Bunny hops will get you along narrow\n"
+	.string "rails and over bumpy slopes, too.\p"
+	.string "There are handbooks on both styles\n"
+	.string "in the back if you need a refresher.\p"
+	.string "May the wind always be at your back\n"
+	.string "on your adventure!$"
+
+MauvilleCity_BikeShop_Text_HowsTheBike:
+	.string "RYDEL: How's that BIKE treating you?\p"
+	.string "Keep riding to pick up speed, and\n"
+	.string "use the B Button for tricks!$"
+#endif
 
 MauvilleCity_BikeShop_Text_HandbooksAreInBack:
 	.string "I'm learning about BIKES while\n"
