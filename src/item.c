@@ -96,10 +96,13 @@ struct ItemSlot NONNULL BagPocket_GetSlotData(struct BagPocket *pocket, u32 pock
     switch (pocket->id)
     {
     case POCKET_ITEMS:
-    case POCKET_KEY_ITEMS:
+    case POCKET_MEDICINE:
     case POCKET_POKE_BALLS:
-    case POCKET_TM_HM:
+    case POCKET_MEGA_STONES:
     case POCKET_BERRIES:
+    case POCKET_HELD_ITEMS:
+    case POCKET_TM_HM:
+    case POCKET_KEY_ITEMS:
         return BagPocket_GetSlotDataGeneric(pocket, pocketPos);
     case POCKET_DUMMY:
         return BagPocket_GetSlotDataPC(pocket, pocketPos);
@@ -119,10 +122,13 @@ void NONNULL BagPocket_SetSlotData(struct BagPocket *pocket, u32 pocketPos, stru
     switch (pocket->id)
     {
     case POCKET_ITEMS:
-    case POCKET_KEY_ITEMS:
+    case POCKET_MEDICINE:
     case POCKET_POKE_BALLS:
-    case POCKET_TM_HM:
+    case POCKET_MEGA_STONES:
     case POCKET_BERRIES:
+    case POCKET_HELD_ITEMS:
+    case POCKET_TM_HM:
+    case POCKET_KEY_ITEMS:
         BagPocket_SetSlotDataGeneric(pocket, pocketPos, newSlot);
         break;
     case POCKET_DUMMY:
@@ -156,6 +162,9 @@ void SetBagItemsPointers(void)
     InitializeBagPocket(POCKET_POKE_BALLS, BAG_POKEBALLS_COUNT, gSaveBlock1Ptr->bag.pokeBalls);
     InitializeBagPocket(POCKET_TM_HM, BAG_TMHM_COUNT, gSaveBlock1Ptr->bag.TMsHMs);
     InitializeBagPocket(POCKET_BERRIES, BAG_BERRIES_COUNT, gSaveBlock1Ptr->bag.berries);
+    InitializeBagPocket(POCKET_MEDICINE, BAG_MEDICINE_COUNT, gSaveBlock1Ptr->bag.medicine);
+    InitializeBagPocket(POCKET_MEGA_STONES, BAG_MEGASTONES_COUNT, gSaveBlock1Ptr->bag.megaStones);
+    InitializeBagPocket(POCKET_HELD_ITEMS, BAG_HELDITEMS_COUNT, gSaveBlock1Ptr->bag.heldItems);
 }
 
 u8 *CopyItemName(enum Item itemId, u8 *dst)

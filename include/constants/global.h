@@ -139,11 +139,14 @@ enum PartyBattleOrder
 
 enum BagCounts
 {
-    BAG_ITEMS_COUNT = 30,
+    BAG_ITEMS_COUNT = 60,       // Custom: was 30
     BAG_KEYITEMS_COUNT = 30,
     BAG_POKEBALLS_COUNT = 16,
     BAG_TMHM_COUNT = 64,
     BAG_BERRIES_COUNT = 46,
+    BAG_MEDICINE_COUNT = 40,    // Custom
+    BAG_MEGASTONES_COUNT = 92,  // Custom: holds every Mega Stone
+    BAG_HELDITEMS_COUNT = 140,  // Custom
 };
 
 // Number of facilities for Ranking Hall.
