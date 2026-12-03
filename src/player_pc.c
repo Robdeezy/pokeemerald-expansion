@@ -30,12 +30,17 @@
 #include "window.h"
 #include "menu_specialized.h"
 #include "constants/layouts.h"
+#include "colorway.h"
+#include "data.h"
+#include "script_menu.h"
+#include "trainer_pokemon_sprites.h"
 
 // Top level PC menu options
 enum {
     MENU_ITEMSTORAGE,
     MENU_MAILBOX,
     MENU_DECORATION,
+    MENU_OUTFIT, // Custom: change player/rival colorway
     MENU_TURNOFF
 };
 
@@ -101,6 +106,7 @@ static void Mailbox_MailOptionsProcessInput(u8);
 static void PlayerPC_ItemStorage(u8);
 static void PlayerPC_Mailbox(u8);
 static void PlayerPC_Decoration(u8);
+static void PlayerPC_Outfit(u8);
 static void PlayerPC_TurnOff(u8);
 
 static void Mailbox_DoMailMoveToBag(u8);
@@ -191,6 +197,7 @@ static const struct MenuAction sPlayerPCMenuActions[] =
     [MENU_ITEMSTORAGE] = { COMPOUND_STRING("ITEM STORAGE"), {PlayerPC_ItemStorage} },
     [MENU_MAILBOX]     = { sText_Mailbox,                   {PlayerPC_Mailbox} },
     [MENU_DECORATION]  = { COMPOUND_STRING("DECORATION"),   {PlayerPC_Decoration} },
+    [MENU_OUTFIT]      = { COMPOUND_STRING("OUTFIT"),       {PlayerPC_Outfit} },
     [MENU_TURNOFF]     = { COMPOUND_STRING("TURN OFF"),     {PlayerPC_TurnOff} }
 };
 
@@ -199,6 +206,7 @@ static const u8 sBedroomPC_OptionOrder[] =
     MENU_ITEMSTORAGE,
     MENU_MAILBOX,
     MENU_DECORATION,
+    MENU_OUTFIT,
     MENU_TURNOFF
 };
 #define NUM_BEDROOM_PC_OPTIONS ARRAY_COUNT(sBedroomPC_OptionOrder)
@@ -249,7 +257,7 @@ static const struct WindowTemplate sWindowTemplates_MainMenus[] =
         .tilemapLeft = 1,
         .tilemapTop = 1,
         .width = 9,
-        .height = 8,
+        .height = 10, // Custom: was 8, room for OUTFIT
         .paletteNum = 15,
         .baseBlock = 1
     },
@@ -486,6 +494,204 @@ static void PlayerPC_Decoration(u8 taskId)
 {
     DoPlayerRoomDecorationMenu(taskId);
 }
+
+// Custom: OUTFIT changes the player's or the rival's colorway. While choosing,
+// the trainer picture in the box on the right (and, for the player, the
+// overworld sprite) recolors as the cursor moves; B puts the old one back.
+#define tOutfitForRival     data[6]
+#define tOutfitOriginal     data[7]
+#define tOutfitPicWindowId  data[8]
+#define tOutfitPicSpriteId  data[9]
+#define tOutfitCursor       data[10]
+
+#define TAG_OUTFIT_PREVIEW  0x7A20
+#define OUTFIT_PIC_X        19
+#define OUTFIT_PIC_Y        2
+
+enum { OUTFIT_WHO_YOURS, OUTFIT_WHO_RIVAL, OUTFIT_WHO_CANCEL };
+
+static const struct MenuAction sOutfitWho_MenuActions[] =
+{
+    [OUTFIT_WHO_YOURS]  = { COMPOUND_STRING("YOURS"),   {NULL} },
+    [OUTFIT_WHO_RIVAL]  = { COMPOUND_STRING("RIVAL'S"), {NULL} },
+    [OUTFIT_WHO_CANCEL] = { COMPOUND_STRING("CANCEL"),  {NULL} },
+};
+
+static const u8 sText_OutfitWhose[] = _("Whose outfit colors?");
+static const u8 sText_OutfitWhich[] = _("Which colors?");
+static const u8 sText_OutfitYoursNow[] = _("Your outfit is now {STR_VAR_1}!{PAUSE_UNTIL_PRESS}");
+static const u8 sText_OutfitRivalNow[] = _("{STR_VAR_2}'s outfit is now\n{STR_VAR_1}!{PAUSE_UNTIL_PRESS}");
+
+static void Outfit_InitWhoMenu(u8);
+static void Outfit_WhoMenuInput(u8);
+static void Outfit_InitColorwayMenu(u8);
+static void Outfit_ColorwayMenuInput(u8);
+
+static u32 Outfit_GetColorway(u8 taskId)
+{
+    return gTasks[taskId].tOutfitForRival ? GetRivalColorway() : GetPlayerColorway();
+}
+
+static void Outfit_SetColorway(u8 taskId, u32 colorway)
+{
+    if (gTasks[taskId].tOutfitForRival)
+        SetRivalColorway(colorway);
+    else
+        SetPlayerColorway(colorway);
+    RefreshColorwayObjectEventPalettes();
+}
+
+static u32 Outfit_GetTrainerPic(u8 taskId)
+{
+    bool32 isBrendan = (gSaveBlock2Ptr->playerGender == MALE);
+    if (gTasks[taskId].tOutfitForRival)
+        isBrendan = !isBrendan;
+    return isBrendan ? TRAINER_PIC_BRENDAN : TRAINER_PIC_MAY;
+}
+
+static void Outfit_RecolorPic(u8 taskId)
+{
+    u32 pic = Outfit_GetTrainerPic(taskId);
+    const u16 *pal = gTasks[taskId].tOutfitForRival ? GetRivalTrainerFrontPicPalette(pic) : GetTrainerFrontPicPalette(pic);
+    LoadPalette(pal, OBJ_PLTT_ID(gSprites[gTasks[taskId].tOutfitPicSpriteId].oam.paletteNum), PLTT_SIZE_4BPP);
+}
+
+static void Outfit_CloseColorwayMenu(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+
+    FreeAndDestroyTrainerPicSprite(tOutfitPicSpriteId);
+    ClearStdWindowAndFrameToTransparent(tOutfitPicWindowId, FALSE);
+    ClearWindowTilemap(tOutfitPicWindowId);
+    RemoveWindow(tOutfitPicWindowId);
+    ClearStdWindowAndFrameToTransparent(tWindowId, FALSE);
+    ClearWindowTilemap(tWindowId);
+    RemoveWindow(tWindowId);
+    ScheduleBgCopyTilemapToVram(0);
+}
+
+static void PlayerPC_Outfit(u8 taskId)
+{
+    DisplayItemMessageOnField(taskId, sText_OutfitWhose, Outfit_InitWhoMenu);
+}
+
+static void Outfit_InitWhoMenu(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    struct WindowTemplate windowTemplate = sWindowTemplates_MainMenus[WIN_MAIN_MENU];
+
+    windowTemplate.width = GetMaxWidthInMenuTable(sOutfitWho_MenuActions, ARRAY_COUNT(sOutfitWho_MenuActions));
+    tWindowId = AddWindow(&windowTemplate);
+    SetStandardWindowBorderStyle(tWindowId, FALSE);
+    PrintMenuTable(tWindowId, ARRAY_COUNT(sOutfitWho_MenuActions), sOutfitWho_MenuActions);
+    InitMenuInUpperLeftCornerNormal(tWindowId, ARRAY_COUNT(sOutfitWho_MenuActions), 0);
+    ScheduleBgCopyTilemapToVram(0);
+    gTasks[taskId].func = Outfit_WhoMenuInput;
+}
+
+static void Outfit_WhoMenuInput(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    s8 input = Menu_ProcessInputNoWrap();
+
+    if (input == MENU_NOTHING_CHOSEN)
+        return;
+
+    PlaySE(SE_SELECT);
+    ClearStdWindowAndFrameToTransparent(tWindowId, FALSE);
+    ClearWindowTilemap(tWindowId);
+    RemoveWindow(tWindowId);
+    ScheduleBgCopyTilemapToVram(0);
+
+    if (input == MENU_B_PRESSED || input == OUTFIT_WHO_CANCEL)
+    {
+        ReshowPlayerPC(taskId);
+        return;
+    }
+    tOutfitForRival = (input == OUTFIT_WHO_RIVAL);
+    DisplayItemMessageOnField(taskId, sText_OutfitWhich, Outfit_InitColorwayMenu);
+}
+
+static void Outfit_InitColorwayMenu(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    struct MenuAction actions[COLORWAY_COUNT];
+    struct WindowTemplate windowTemplate = sWindowTemplates_MainMenus[WIN_MAIN_MENU];
+    u32 i;
+
+    for (i = 0; i < COLORWAY_COUNT; i++)
+    {
+        actions[i].text = GetColorwayName(i);
+        actions[i].func.void_u8 = NULL;
+    }
+
+    tOutfitOriginal = Outfit_GetColorway(taskId);
+    tOutfitCursor = tOutfitOriginal;
+
+    windowTemplate.width = GetMaxWidthInMenuTable(actions, COLORWAY_COUNT);
+    windowTemplate.height = COLORWAY_COUNT * 2;
+    tWindowId = AddWindow(&windowTemplate);
+    SetStandardWindowBorderStyle(tWindowId, FALSE);
+    PrintMenuTable(tWindowId, COLORWAY_COUNT, actions);
+    InitMenuInUpperLeftCornerNormal(tWindowId, COLORWAY_COUNT, tOutfitOriginal);
+
+    // Picture box on the right, like the one used to show a Pokemon
+    tOutfitPicWindowId = CreateWindowFromRect(OUTFIT_PIC_X, OUTFIT_PIC_Y, 8, 8);
+    SetStandardWindowBorderStyle(tOutfitPicWindowId, TRUE);
+    tOutfitPicSpriteId = CreateTrainerPicSprite(Outfit_GetTrainerPic(taskId), TRUE,
+                                                OUTFIT_PIC_X * 8 + 40, OUTFIT_PIC_Y * 8 + 40, 0, TAG_OUTFIT_PREVIEW);
+    gSprites[tOutfitPicSpriteId].callback = SpriteCallbackDummy;
+    gSprites[tOutfitPicSpriteId].oam.priority = 0;
+    Outfit_RecolorPic(taskId);
+
+    ScheduleBgCopyTilemapToVram(0);
+    gTasks[taskId].func = Outfit_ColorwayMenuInput;
+}
+
+static void Outfit_ColorwayMenuInput(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    s8 input = Menu_ProcessInputNoWrap();
+    s32 cursor = Menu_GetCursorPos();
+
+    if (cursor != tOutfitCursor)
+    {
+        tOutfitCursor = cursor;
+        Outfit_SetColorway(taskId, cursor);
+        Outfit_RecolorPic(taskId);
+    }
+
+    if (input == MENU_NOTHING_CHOSEN)
+        return;
+
+    PlaySE(SE_SELECT);
+    Outfit_CloseColorwayMenu(taskId);
+    if (input == MENU_B_PRESSED)
+    {
+        Outfit_SetColorway(taskId, tOutfitOriginal);
+        DisplayItemMessageOnField(taskId, sText_OutfitWhose, Outfit_InitWhoMenu);
+        return;
+    }
+
+    Outfit_SetColorway(taskId, input);
+    StringCopy(gStringVar1, GetColorwayName(input));
+    if (tOutfitForRival)
+    {
+        StringCopy(gStringVar2, gSaveBlock2Ptr->playerGender == MALE ? COMPOUND_STRING("MAY") : COMPOUND_STRING("BRENDAN"));
+        StringExpandPlaceholders(gStringVar4, sText_OutfitRivalNow);
+    }
+    else
+    {
+        StringExpandPlaceholders(gStringVar4, sText_OutfitYoursNow);
+    }
+    DisplayItemMessageOnField(taskId, gStringVar4, ReshowPlayerPC);
+}
+
+#undef tOutfitForRival
+#undef tOutfitOriginal
+#undef tOutfitPicWindowId
+#undef tOutfitPicSpriteId
+#undef tOutfitCursor
 
 static void PlayerPC_TurnOff(u8 taskId)
 {
