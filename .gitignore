@@ -71,3 +71,14 @@ tools/aif2pcm/aif2pcm
 __pycache__
 .map_version
 memory
+
+# Emulator savestates (Custom)
+*.ss1
+*.ss2
+*.ss3
+*.ss4
+*.ss5
+*.ss6
+*.ss7
+*.ss8
+*.ss9

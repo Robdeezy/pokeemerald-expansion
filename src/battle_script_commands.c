@@ -5523,7 +5523,7 @@ static void ComputeBallData(u32 wildMonBattler, u32 playerBattler, struct BallDa
     ball->flatBonus = 0;
     ball->guaranteedCapture = FALSE;
 
-    if (gSpeciesInfo[battleMon->species].isUltraBeast && ballId != BALL_MASTER)
+    if (gSpeciesInfo[battleMon->species].isUltraBeast && ballId != BALL_MASTER && ballId != BALL_SAFARI) // Custom: Safari Ball too
     {
         if (ballId == BALL_BEAST)
             ball->multiplier = 500;
@@ -5544,6 +5544,7 @@ static void ComputeBallData(u32 wildMonBattler, u32 playerBattler, struct BallDa
         ball->multiplier = 200;
         break;
     case BALL_MASTER:
+    case BALL_SAFARI: // Custom: Safari Balls never fail, like the Master Ball
         ball->guaranteedCapture = TRUE;
         break;
     case BALL_NET:
