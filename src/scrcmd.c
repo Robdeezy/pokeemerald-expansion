@@ -2333,6 +2333,17 @@ bool8 ScrCmd_checkfieldmove(struct ScriptContext *ctx)
         }
     }
 
+    // Custom: nobody knows the move, but its HM/TM is in the bag and it's unlocked
+    if (gSpecialVar_Result == PARTY_SIZE)
+    {
+        s32 slot = GetPartySlotForFieldMoveWithoutKnowing(fieldMove);
+        if (slot != PARTY_SIZE)
+        {
+            gSpecialVar_Result = slot;
+            gSpecialVar_0x8004 = GetMonData(&gParties[B_TRAINER_PLAYER][slot], MON_DATA_SPECIES);
+        }
+    }
+
     return FALSE;
 }
 

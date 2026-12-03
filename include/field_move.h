@@ -62,4 +62,7 @@ static inline bool32 FieldMove_IsVisible(enum FieldMove fieldMove)
     return !gFieldMoveInfo[fieldMove].hideIfLocked || IsFieldMoveUnlocked(fieldMove);
 }
 
+bool32 CanUseFieldMoveWithoutKnowing(enum FieldMove fieldMove);
+s32 GetPartySlotForFieldMoveWithoutKnowing(enum FieldMove fieldMove);
+
 #endif //GUARD_FIELD_MOVE_H

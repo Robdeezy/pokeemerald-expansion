@@ -3,6 +3,8 @@
 #include "field_move.h"
 #include "fldeff.h"
 #include "fldeff_misc.h"
+#include "item.h"
+#include "pokemon.h"
 #include "party_menu.h"
 #include "strings.h"
 #include "constants/field_move.h"
@@ -191,3 +193,42 @@ const struct FieldMoveInfo gFieldMoveInfo[FIELD_MOVES_COUNT] =
         .hideIfLocked = TRUE,
     },
 };
+
+// Custom: field moves usable without a party Pokémon knowing them (OW_FIELD_MOVES_WITHOUT_KNOWING).
+// The move must be unlocked (e.g. by its badge) and its HM/TM must be in the bag.
+bool32 CanUseFieldMoveWithoutKnowing(enum FieldMove fieldMove)
+{
+    enum Item item;
+
+    if (!OW_FIELD_MOVES_WITHOUT_KNOWING)
+        return FALSE;
+    if (!IsFieldMoveUnlocked(fieldMove))
+        return FALSE;
+    item = GetTMHMItemIdFromMoveId(FieldMove_GetMoveId(fieldMove));
+    return item != ITEM_NONE && CheckBagHasItem(item, 1);
+}
+
+// Which party Pokémon "uses" the move: the first one that could learn it, otherwise the first non-Egg.
+// Returns PARTY_SIZE if the move can't be used this way.
+s32 GetPartySlotForFieldMoveWithoutKnowing(enum FieldMove fieldMove)
+{
+    s32 i, firstMon = PARTY_SIZE;
+    enum Move move = FieldMove_GetMoveId(fieldMove);
+
+    if (!CanUseFieldMoveWithoutKnowing(fieldMove))
+        return PARTY_SIZE;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        enum Species species = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES);
+        if (species == SPECIES_NONE)
+            break;
+        if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_IS_EGG))
+            continue;
+        if (CanLearnTeachableMove(species, move))
+            return i;
+        if (firstMon == PARTY_SIZE)
+            firstMon = i;
+    }
+    return firstMon;
+}

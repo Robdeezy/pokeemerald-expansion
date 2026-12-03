@@ -32,6 +32,7 @@
 #include "constants/field_effects.h"
 #include "constants/items.h"
 #include "constants/metatile_behaviors.h"
+#include "field_move.h"
 #include "constants/moves.h"
 #include "constants/songs.h"
 #include "constants/trainer_types.h"
@@ -1627,6 +1628,8 @@ bool8 PartyHasMonWithSurf(void)
             if (MonKnowsMove(&gParties[B_TRAINER_PLAYER][i], MOVE_SURF))
                 return TRUE;
         }
+        if (CanUseFieldMoveWithoutKnowing(FIELD_MOVE_SURF))
+            return TRUE;
     }
     return FALSE;
 }

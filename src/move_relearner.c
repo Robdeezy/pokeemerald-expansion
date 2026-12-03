@@ -563,7 +563,9 @@ static void Task_MoveRelearner_Quit(u8 taskId)
     if (gPaletteFade.active)
         return;
 
-    if (gInitialSummaryScreenCallback != NULL)
+    if (gRelearnMode == RELEARN_MODE_PARTY_MENU)
+        SetMainCallback2(CB2_ReturnToPartyMenuFromMoveRelearner);
+    else if (gInitialSummaryScreenCallback != NULL)
     {
         if (gRelearnMode == RELEARN_MODE_PSS_PAGE_CONTEST_MOVES)
             ShowPokemonSummaryScreen(SUMMARY_MODE_RELEARNER_CONTEST, gParties[B_TRAINER_PLAYER], gTasks[taskId].tPartyIndex, gPartiesCount[B_TRAINER_PLAYER] - 1, gInitialSummaryScreenCallback);
@@ -911,10 +913,20 @@ static bool32 IsTmAvailable(enum Item item)
     return CheckBagHasItem(item, 1);
 }
 
+// Highest level whose level-up moves can be relearned
+static u32 GetRelearnerMaxLevel(struct BoxPokemon *boxMon)
+{
+    if (P_ENABLE_ALL_LEVEL_UP_MOVES)
+        return MAX_LEVEL;
+    if (P_PARTY_MENU_ALL_LEVEL_UP_MOVES && gRelearnMode == RELEARN_MODE_PARTY_MENU)
+        return MAX_LEVEL;
+    return GetLevelFromBoxMonExp(boxMon);
+}
+
 static u32 GetRelearnerLevelUpMoves(struct BoxPokemon *mon, u16 *moves)
 {
     enum Species species = GetBoxMonData(mon, MON_DATA_SPECIES);
-    u32 level = (P_ENABLE_ALL_LEVEL_UP_MOVES ? MAX_LEVEL : GetLevelFromBoxMonExp(mon));
+    u32 level = GetRelearnerMaxLevel(mon);
     u32 numMoves = 0;
     do
     {
@@ -1028,6 +1040,18 @@ bool32 CanBoxMonRelearnMoves(struct BoxPokemon *boxMon, enum MoveRelearnerStates
     return sRelearnTypes[state].hasMoveToRelearn(boxMon);
 }
 
+// Custom: like CanBoxMonRelearnMoves, but as the party menu's MOVES / EGG MOVES options see it
+bool32 CanBoxMonRelearnMovesFromPartyMenu(struct BoxPokemon *boxMon, enum MoveRelearnerStates state)
+{
+    enum RelearnMode mode = gRelearnMode;
+    bool32 result;
+
+    gRelearnMode = RELEARN_MODE_PARTY_MENU;
+    result = CanBoxMonRelearnMoves(boxMon, state);
+    gRelearnMode = mode;
+    return result;
+}
+
 bool32 HasMoveToRelearn(struct BoxPokemon *boxMon, enum MoveRelearnerStates state)
 {
     return sRelearnTypes[state].hasMoveToRelearn(boxMon);
@@ -1036,7 +1060,7 @@ bool32 HasMoveToRelearn(struct BoxPokemon *boxMon, enum MoveRelearnerStates stat
 static bool32 HasRelearnerLevelUpMoves(struct BoxPokemon *boxMon)
 {
     enum Species species = GetBoxMonData(boxMon, MON_DATA_SPECIES);
-    u32 level = (P_ENABLE_ALL_LEVEL_UP_MOVES == TRUE) ? MAX_LEVEL : GetLevelFromBoxMonExp(boxMon);
+    u32 level = GetRelearnerMaxLevel(boxMon);
 
     do
     {
@@ -1127,6 +1151,8 @@ static bool32 IsLevelUpMoveRelearnerActive(void)
 
 static bool32 IsEggMoveRelearnerActive(void)
 {
+    if (gRelearnMode == RELEARN_MODE_PARTY_MENU) // Custom: party menu EGG MOVES option
+        return TRUE;
     return (FlagGet(P_FLAG_EGG_MOVES) || P_ENABLE_MOVE_RELEARNERS);
 }
 

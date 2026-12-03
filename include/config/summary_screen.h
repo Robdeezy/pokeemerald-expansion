@@ -36,6 +36,7 @@ Info taken from https://bulbapedia.bulbagarden.net/wiki/Stats_judge.
 // Level up Relearner
 #define P_PRE_EVO_MOVES                  FALSE   // If TRUE, it enables the Pokémon to learn moves from it's pre evolution.
 #define P_ENABLE_ALL_LEVEL_UP_MOVES      FALSE   // If TRUE, it enables the Pokémon to learn all level up moves, regardless of its level.
+#define P_PARTY_MENU_ALL_LEVEL_UP_MOVES  TRUE    // Custom: if TRUE, the party menu's MOVES option lists all level up moves, regardless of the Pokémon's level.
 
 // TM Relearner
 #define P_TM_MOVES_RELEARNER             FALSE   // If TRUE, enables machine move relearner.
@@ -48,7 +49,7 @@ Info taken from https://bulbapedia.bulbagarden.net/wiki/Stats_judge.
 #define P_FLAG_TUTOR_MOVES               0       // If this flag is set, enables tutor move relearner.
 
 // Move Relearner summary screen
-#define P_SUMMARY_SCREEN_MOVE_RELEARNER  TRUE   // If TRUE, shows an option for Pokémon to relearn moves on the summary screen moves page.
+#define P_SUMMARY_SCREEN_MOVE_RELEARNER  FALSE  // If TRUE, shows an option for Pokémon to relearn moves on the summary screen moves page. Custom: off, use the party menu MOVES / EGG MOVES options.
 #define P_SUMMARY_MOVE_RELEARNER_FULL_PP TRUE   // If TRUE, the move relearner in the summary screen restores relearned moves' PP to full.
 
 #endif // GUARD_CONFIG_SUMMARY_SCREEN_H

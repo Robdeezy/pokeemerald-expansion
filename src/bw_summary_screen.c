@@ -2249,6 +2249,7 @@ static bool8 ExtractMonDataToSummaryStruct(struct Pokemon *mon)
         sMonSummaryScreen->relearnableMovesNum = 0;
         if (P_SUMMARY_SCREEN_MOVE_RELEARNER)
         {
+            gMoveRelearnerState = MOVE_RELEARNER_LEVEL_UP_MOVES;
             for (u32 i = 0; i < MOVE_RELEARNER_COUNT; i++)
             {
                 enum MoveRelearnerStates state = (gMoveRelearnerState + i) % MOVE_RELEARNER_COUNT;
