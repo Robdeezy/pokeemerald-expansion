@@ -9,6 +9,7 @@
 #include "palette.h"
 #include "config/quickstart.h"
 #include "quickstart.h"
+#include "new_game_defaults.h"
 #include "random.h"
 #include "sound.h"
 #include "sprite.h"
@@ -85,9 +86,17 @@ static void CB2_SkipToNewGame(void)
 
     if (!UpdatePaletteFade())
     {
+#if IS_FRLG
         gSaveBlock2Ptr->playerGender = SetQuickstartPlayerGender();
         const u8* textPtr = gSaveBlock2Ptr->playerGender == FEMALE ? sText_PlayerFemale : sText_PlayerMale;
         StringCopy_PlayerName(gSaveBlock2Ptr->playerName, textPtr);
+#else
+        // Custom: name, character and colorways come from QUICKSTART on the main menu
+        (void)sText_PlayerMale;
+        (void)sText_PlayerFemale;
+        (void)SetQuickstartPlayerGender;
+        ApplyNewGameDefaults();
+#endif  // IS_FRLG
 
 #if IS_FRLG
         StringCopy_PlayerName(gSaveBlock1Ptr->rivalName, sText_Rival);

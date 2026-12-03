@@ -28,6 +28,7 @@ struct NewGameDefaults
 };
 
 void LoadNewGameDefaults(struct NewGameDefaults *defaults);
+void ApplyNewGameDefaults(void);
 void CB2_InitNewGameDefaultsMenu(void);
 
 #endif // GUARD_NEW_GAME_DEFAULTS_H

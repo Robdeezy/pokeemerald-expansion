@@ -14,6 +14,7 @@
 #include "menu.h"
 #include "naming_screen.h"
 #include "palette.h"
+#include "random.h"
 #include "save.h"
 #include "scanline_effect.h"
 #include "sound.h"
@@ -197,6 +198,36 @@ static void SaveNewGameDefaults(const struct NewGameDefaults *defaults)
     save->defaults = *defaults;
     TryWriteSpecialSaveSector(SECTOR_ID_RECORDED_BATTLE, (u8 *)save);
     Free(save);
+}
+
+// Used by SELECT on the title screen, before CB2_NewGame (NewGameInitData
+// keeps the colorways when it clears SaveBlock1).
+void ApplyNewGameDefaults(void)
+{
+    struct NewGameDefaults defaults;
+    u32 colorway;
+
+    LoadNewGameDefaults(&defaults);
+
+    if (defaults.character == DEFAULTS_CHARACTER_RANDOM)
+        gSaveBlock2Ptr->playerGender = (Random() % 2) ? FEMALE : MALE;
+    else
+        gSaveBlock2Ptr->playerGender = (defaults.character == DEFAULTS_CHARACTER_MAY) ? FEMALE : MALE;
+
+    if (defaults.name[0] != EOS)
+        StringCopy_PlayerName(gSaveBlock2Ptr->playerName, defaults.name);
+    else
+        StringCopy_PlayerName(gSaveBlock2Ptr->playerName, gSaveBlock2Ptr->playerGender == FEMALE ? COMPOUND_STRING("MAY") : COMPOUND_STRING("BRENDAN"));
+
+    colorway = (defaults.colorway == DEFAULTS_COLORWAY_RANDOM) ? Random() % COLORWAY_COUNT : defaults.colorway;
+    SetPlayerColorway(colorway);
+
+    if (defaults.rivalColorway == DEFAULTS_RIVAL_MATCH)
+        SetRivalColorway(colorway);
+    else if (defaults.rivalColorway == DEFAULTS_COLORWAY_RANDOM)
+        SetRivalColorway(Random() % COLORWAY_COUNT);
+    else
+        SetRivalColorway(defaults.rivalColorway);
 }
 
 // --- Drawing ---------------------------------------------------------------

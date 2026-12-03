@@ -3,11 +3,9 @@
 
 #include "config/quickstart.h"
 
-#if RELEASE
-    #define QUICKSTART FALSE
-#else
-    #define QUICKSTART ENABLE_QUICKSTART
-#endif
+// Custom: quickstart (and the QUICKSTART screen on the main menu) is part of
+// the game, so it stays on in release builds too
+#define QUICKSTART ENABLE_QUICKSTART
 
 void CreateQuickstartHud(void);
 void Quickstart(void);
