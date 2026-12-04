@@ -3,7 +3,7 @@
   "name": "VioletCanyon",
   "layout": "LAYOUT_VIOLET_CANYON",
   "music": "MUS_SOOTOPOLIS",
-  "region_map_section": "MAPSEC_SOOTOPOLIS_CITY",
+  "region_map_section": "MAPSEC_VIOLET_CANYON",
   "requires_flash": false,
   "weather": "WEATHER_NONE",
   "map_type": "MAP_TYPE_ROUTE",

@@ -11912,6 +11912,70 @@
           }
         },
         {
+          "map": "MAP_CANOPY_CANAL",
+          "base_label": "gCanopyCanal",
+          "land_mons": {
+            "encounter_rate": 10,
+            "mons": [
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_VICTINI"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_MEW"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_CELEBI"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_JIRACHI"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_KELDEO_ORDINARY"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_KELDEO_RESOLUTE"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_HOOPA_CONFINED"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_SHAYMIN_LAND"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_CALYREX"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_TERAPAGOS_TERASTAL"
+              },
+              {
+                "min_level": 90,
+                "max_level": 90,
+                "species": "SPECIES_MEW"
+              }
+            ]
+          }
+        },
+        {
           "map": "MAP_LEGEND_COVE1F",
           "base_label": "gLegendCove1F0",
           "land_mons": {

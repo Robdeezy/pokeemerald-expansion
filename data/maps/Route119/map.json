@@ -23,6 +23,11 @@
       "map": "MAP_FORTREE_CITY",
       "offset": 0,
       "direction": "right"
+    },
+    {
+      "map": "MAP_CANOPY_CANAL",
+      "offset": 20,
+      "direction": "right"
     }
   ],
   "object_events": [

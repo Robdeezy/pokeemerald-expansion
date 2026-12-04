@@ -3,8 +3,7 @@
   "name": "Alleyinbetween",
   "layout": "LAYOUT_ALLEYINBETWEEN",
   "music": "MUS_SOOTOPOLIS",
-  "region": "REGION_HOENN",
-  "region_map_section": "MAPSEC_ABANDONED_SHIP",
+  "region_map_section": "MAPSEC_ALLEY_IN_BETWEEN",
   "requires_flash": false,
   "weather": "WEATHER_NONE",
   "map_type": "MAP_TYPE_ROUTE",
@@ -26,12 +25,13 @@
     },
     {
       "map": "MAP_VIOLET_CANYON",
-      "offset": -10,
+      "offset": -14,
       "direction": "right"
     }
   ],
   "object_events": [],
   "warp_events": [],
   "coord_events": [],
-  "bg_events": []
+  "bg_events": [],
+  "region": "REGION_HOENN"
 }
